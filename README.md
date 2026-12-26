@@ -21,8 +21,8 @@ Built for the Twilio Voice AI Hackathon (deadline 26 Jan 2027, internal submit 2
 
 | | |
 |---|---|
-| Landing page + simulated call (`docs/index.html`) | `[TODO: GitHub Pages URL after publishing; see "Landing page" below]` |
-| Source code | `[TODO: repository URL]` |
+| Landing page + simulated call (`docs/index.html`) | https://devk-26.github.io/bharat-voice-sahayak/ |
+| Source code | https://github.com/DevK-26/bharat-voice-sahayak |
 | Live dashboard (`/dashboard`) | `[TODO: only once deployed. Set DASHBOARD_USER and DASHBOARD_PASSWORD first, see Security]` |
 | Demo video | `[TODO: not recorded yet]` |
 | Phone number to call | `[TODO: none yet. A Twilio trial number can only be called from verified numbers]` |
