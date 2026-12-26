@@ -1,0 +1,8 @@
+node_modules
+.env
+data/
+*.corrupt-*
+
+# local build artifacts (not for public repo)
+claude-*.log
+prompt-*.md

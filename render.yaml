@@ -1,0 +1,57 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# Values are NOT stored here. Every variable below is "sync: false", so Render asks for it in the
+# dashboard when the blueprint is first applied. Never commit real values.
+#
+# Free-plan caveats: the service sleeps after a period of inactivity (the first request after a sleep is
+# slow, and Twilio gives up on a webhook after a few seconds), and its disk is ephemeral
+# (data/store.json resets on every restart or deploy). Wake it before a demo.
+services:
+  - type: web
+    name: bharat-voice-sahayak
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_BASE_URL       # the service's public https URL, e.g. https://<name>.onrender.com
+        sync: false
+      - key: DATA_MODE             # sample (default) or live
+        sync: false
+      - key: BHARATDATA_BASE_URL   # live mode only
+        sync: false
+      - key: BHARATDATA_API_KEY    # live mode only, optional
+        sync: false
+      - key: BHARATDATA_TIMEOUT_MS
+        sync: false
+      - key: TWILIO_ACCOUNT_SID    # SMS summary: all three TWILIO_* values AND PUBLIC_BASE_URL (signature validation) are needed, else SMS stays a dry run
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: TWILIO_LANGUAGE
+        sync: false
+      - key: TWILIO_VOICE
+        sync: false
+      - key: STORE_PATH            # leave unset to use /app/data/store.json from the Dockerfile
+        sync: false
+      - key: DEFAULT_LANG          # hinglish (default) | hindi | english
+        sync: false
+      - key: DASHBOARD_USER        # set BOTH dashboard variables, or the dashboard is open
+        sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: RATE_LIMIT            # on (default) | off
+        sync: false
+      - key: RATE_LIMIT_WEBHOOK_BURST
+        sync: false
+      - key: RATE_LIMIT_WEBHOOK_PER_SEC
+        sync: false
+      - key: RATE_LIMIT_API_BURST
+        sync: false
+      - key: RATE_LIMIT_API_PER_SEC
+        sync: false
+      - key: TRUST_PROXY           # 1 on Render (one proxy hop), so rate limits are per visitor. Verify after deploy.
+        sync: false
+      - key: DATABASE_URL          # PLANNED Postgres adapter (stub, needs a driver): leave unset
+        sync: false

@@ -1,0 +1,15 @@
+# robots.txt for the landing page (docs/index.html).
+#
+# TODO: the page is not published yet, so there is no real address. After publishing:
+#   1. replace [TODO-DOMAIN] below with the real host (for example your custom domain or <user>.github.io),
+#   2. uncomment the Sitemap line.
+#
+# Crawlers only read /robots.txt at the ROOT of a host. A GitHub Pages project page lives under
+# https://<user>.github.io/<repo>/, where this file is NOT at the root and is ignored; it takes effect with a
+# custom domain (or a <user>.github.io user site). Nothing here is a security control: do not rely on it to hide anything.
+# The server's own routes (/dashboard, /api/*) are not part of this site and are protected by a login instead.
+
+User-agent: *
+Allow: /
+
+# Sitemap: https://[TODO-DOMAIN]/sitemap.xml

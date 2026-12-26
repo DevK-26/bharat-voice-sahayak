@@ -1,0 +1,8 @@
+.env
+.git
+data
+node_modules
+test
+test-helpers
+*.log
+prompt-*.md
