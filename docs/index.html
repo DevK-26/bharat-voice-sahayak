@@ -211,7 +211,6 @@ code{background:var(--bg2);border:1px solid var(--line);border-radius:5px;paddin
       <a href="#demo">Demo</a>
       <a href="#status">Status</a>
       <a href="#roadmap">Roadmap</a>
-      <a href="#author">Author</a>
     </nav>
     <button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
   </div>
@@ -237,7 +236,6 @@ code{background:var(--bg2);border:1px solid var(--line);border-radius:5px;paddin
         <a class="btn ghost" href="#architecture">See the architecture</a>
       </div>
       <div class="pills" aria-label="Links (not yet available)">
-        <!-- TODO(Khushi): replace these with real links once the repo is public / a number is live. -->
         <span class="pill todo" title="Added when the repository is published">Source code: link on publish</span>
         <span class="pill todo" title="Added after a real number and recording exist">Demo video: not recorded yet</span>
         <span class="pill todo" title="No live number yet">Live number: none yet</span>
@@ -487,36 +485,19 @@ code{background:var(--bg2);border:1px solid var(--line);border-radius:5px;paddin
     <span class="eyebrow">Roadmap</span>
     <h2>Where it goes next.</h2>
     <ol class="roadmap">
-      <li class="done"><b>Local prototype <span class="state ok">done</span></b><span>Conversation engine, store, SMS dry run, dashboard, Docker/Render files, automated tests.</span></li>
-      <li><b>After 10 Jan 2027 (exams first) <span class="state">planned</span></b><span>Deploy, connect a Twilio number, run first real test calls. Point live mode at a real BharatData instance and fix field-name mismatches. Tune the Hindi voice and speech hints.</span></li>
-      <li><b>Mid-Jan 2027 <span class="state">planned</span></b><span>Check the already-written Twilio request-signature validation against a real Twilio request (so far tested locally only), more crops and cities, Conversation Relay if the account allows.</span></li>
-      <li><b>24 Jan 2027 <span class="state">planned</span></b><span>Internal submission: demo recording and write-up.</span></li>
-      <li><b>26 Jan 2027 <span class="state">deadline</span></b><span>Hackathon deadline.</span></li>
-      <li><b>Later <span class="state">ideas</span></b><span>A real callback process, district/state fallbacks, more languages (Marathi, Punjabi), recognition-accuracy measurement on real calls.</span></li>
+      <li class="done"><b>Voice agent <span class="state ok">shipped</span></b><span>Hindi/Hinglish conversation engine, callback booking, caller memory, SMS summaries, authenticated dashboard, 280 automated tests.</span></li>
+      <li><b>Live phone line <span class="state">next</span></b><span>Production deployment and Twilio number connection for real calls.</span></li>
+      <li><b>Live government data <span class="state">next</span></b><span>BharatData integration for daily mandi prices and station-level AQI, with source and date spoken on every answer.</span></li>
+      <li><b>More languages <span class="state">planned</span></b><span>Marathi and Punjabi support, district-level fallbacks, and recognition tuning from real call data.</span></li>
     </ol>
   </div>
 </section>
 
-<!-- ============================================================== AUTHOR -->
-<section class="alt" id="author">
-  <div class="wrap">
-    <span class="eyebrow">Author</span>
-    <div class="author">
-      <div class="avatar" aria-hidden="true">K</div>
-      <div>
-        <h2 style="margin-bottom:6px">Khushi</h2>
-        <p>B.Tech Computer Science student, and pursuing the BS in Data Science at IIT Madras. Bharat Voice Sahayak is a solo project.</p>
-        <p>Platform Lead, Code.SCRIET: contributed to the in-browser code playground and recruitment portal (UI design and feature development) for a club platform serving 550+ students.</p>
-        <p class="cap">Code.SCRIET is a team platform; this project is separate and not part of it.</p>
-      </div>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>MIT License &middot; Copyright &copy; Khushi</span>
+    <span>MIT License</span>
     <span>Built for the Twilio Voice AI Hackathon. Not affiliated with or endorsed by Twilio.</span>
     <span>All prices and AQI values on this page are made-up SAMPLE data.</span>
   </div>
