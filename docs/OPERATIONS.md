@@ -1,10 +1,10 @@
 # Operations runbook
 
-**Status: written ahead of a deployment that does not exist yet.** Bharat Voice Sahayak has never been deployed and has
-never taken a real phone call, so nothing here comes from an incident. The commands marked *run locally* were run against
-a local server while writing this; everything about Render or Twilio is from reading their configuration, **not** from
-operating them. First-time setup steps (accounts, console clicks) are in [LAUNCH-CHECKLIST.md](../LAUNCH-CHECKLIST.md);
-this file is for running the thing afterwards.
+**Status: written ahead of the first deployment.** Bharat Voice Sahayak has not been deployed yet and has not taken a
+live phone call, so nothing here comes from an incident. The commands marked *run locally* were run against a local
+server while writing this; everything about Render or Twilio is from reading their configuration, **not** from operating
+them. First-time setup steps (accounts, console clicks) are in the README's
+[Twilio console steps](../README.md#twilio-console-steps-still-to-do); this file is for running the thing afterwards.
 
 One process, one JSON file, no database, no queue: this runbook is short on purpose. See [ARCHITECTURE.md](ARCHITECTURE.md)
 for what exists and what is only planned.
@@ -17,7 +17,7 @@ for what exists and what is only planned.
 | Blueprint | `render.yaml`: one free Render web service, health check `/health`, every variable `sync: false` (values are typed into Render, never committed) |
 | Verified | **Neither file has ever been built or run.** `docker build` and a Render deploy are untested. |
 
-Order that avoids a locked-out first boot (details in LAUNCH-CHECKLIST Stages 2 and 3):
+Order that avoids a locked-out first boot (see the README's Twilio console steps):
 
 1. Deploy with `DATA_MODE=sample`, `DASHBOARD_USER`, `DASHBOARD_PASSWORD`, `TRUST_PROXY=1`. Leave `PUBLIC_BASE_URL` and the Twilio variables unset.
 2. Check `GET /health` and that `/dashboard` asks for the login.
@@ -109,7 +109,7 @@ curl -fsS https://<host>/health | jq .storage                      # "file" is h
 ```
 
 Point an external monitor (UptimeRobot or similar, 5-minute interval) at that URL and alert to your own email: that is
-LAUNCH-CHECKLIST Stage 9, **not done**. `/health` proves the process answers; it does **not** prove Twilio can reach it,
+not set up yet. `/health` proves the process answers; it does **not** prove Twilio can reach it,
 that signatures verify, or that speech works. The only end-to-end check is a real call. Report an uptime figure only from
 the monitor's own history, with the date range; none exists.
 

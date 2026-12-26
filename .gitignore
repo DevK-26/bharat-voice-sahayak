@@ -6,3 +6,6 @@ data/
 # local build artifacts (not for public repo)
 claude-*.log
 prompt-*.md
+
+# maintainer-private notes (kept locally, never published)
+private/

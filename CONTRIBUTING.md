@@ -1,7 +1,7 @@
 # Contributing to Bharat Voice Sahayak
 
-Thanks for looking. This is a small, solo-maintained prototype, so contributions are reviewed when time allows
-(the maintainer is a student; exams run until 10 Jan 2027). Small, focused pull requests are the easiest to review.
+Thanks for looking. Contributions are welcome and are reviewed as maintainer time allows. Small, focused pull requests
+are the easiest to review.
 
 ## Ground rules
 

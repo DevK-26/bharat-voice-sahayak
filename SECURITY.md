@@ -2,8 +2,8 @@
 
 ## Project status
 
-Bharat Voice Sahayak is an **unreleased prototype**: not deployed, not tested on real calls. There are no supported
-release versions yet; fixes go to the default branch.
+Bharat Voice Sahayak is **pre-release**: the agent is complete, but it is not deployed yet and has not been exercised on
+live calls. There are no supported release versions yet; fixes go to the default branch.
 
 Access model: two roles, **public** and **admin** (one shared dashboard login), described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#roles). There are no per-user accounts.
@@ -17,7 +17,7 @@ Please **do not open a public issue** for a security problem.
 - Include what you found, steps to reproduce, and the impact you expect. Please do not include real phone numbers,
   tokens or other people's data in a report.
 
-You can expect an acknowledgement when the maintainer next has time. This is a student-run project with no SLA.
+Reports are acknowledged as maintainer time allows. There is no formal SLA.
 
 ## Known gaps (already documented, no need to report)
 

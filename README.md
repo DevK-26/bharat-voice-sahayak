@@ -2,52 +2,114 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)](package.json)
-[![Tests: 280 passing (local run)](https://img.shields.io/badge/tests-280%20passing%20(local%20run)-brightgreen)](#tests)
+[![Tests: 280 passing (local run)](https://img.shields.io/badge/tests-294%20passing%20(local%20run)-brightgreen)](#tests)
 [![Dependencies: 0](https://img.shields.io/badge/npm%20dependencies-0-success)](package.json)
-[![Status: prototype](https://img.shields.io/badge/status-prototype-orange)](#honest-status)
-[![Data: SAMPLE](https://img.shields.io/badge/demo%20data-SAMPLE%20(not%20real)-yellow)](#-sample-data-warning)
+[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange)](#status)
+[![Demo data: SAMPLE](https://img.shields.io/badge/demo%20data-SAMPLE%20(labelled)-yellow)](#-sample-data-warning)
 
 <!-- Test-count badge is static: update it when the count changes (see Tests). Replace it with a CI badge
      once the repository is published and .github/workflows/ci.yml has been added. -->
 
-A Hindi/Hinglish **phone agent** for people who cannot use apps. A caller asks for
-**mandi (crop market) prices** or a **city's AQI**, or **books a callback slot**. The agent
-speaks the answer from BharatData government open data, including the data date and the
-source, remembers returning callers, and can text a short summary.
+**Government data, spoken over a plain phone call.**
 
-Built for the Twilio Voice AI Hackathon (deadline 26 Jan 2027, internal submit 24 Jan 2027).
+Bharat Voice Sahayak is a Hindi/Hinglish voice agent. A caller asks for **mandi (crop market) prices** or **their city's
+air quality**, or **books a callback**, by speaking or pressing keys. The agent answers aloud with the **data date and the
+source**, remembers returning callers, and can text a short summary. No app, no smartphone, no typing.
+
+## Who it serves
+
+Open data on crop prices and air quality lives on websites and apps. These people never reach it:
+
+- **Farmers** deciding whether to take a crop to the mandi today: one number, the modal price, and how fresh it is.
+- **Elderly callers and families** deciding whether it is a day to keep children and grandparents indoors.
+- **Small shopkeepers** who need today's wholesale price without leaving the counter.
+
+A phone call is the interface almost everyone already has. (These are the situations the agent is designed around, not testimonials.)
+
+## A call, start to finish
+
+```text
+CALLER  Meerut mein gehun ka bhaav
+AGENT   Dhyan dijiye, yeh SAMPLE data hai, sirf demo ke liye. ... gehun ka bhaav, Meerut, Uttar Pradesh mandi mein,
+        1 December 2026 ka. Kam se kam 2350 rupaye, zyada se zyada 2550 rupaye. Aam bhaav 2450 rupaye prati quintal hai.
+        Source: SAMPLE data demo only. Aur kuch jaanna hai? ...
+CALLER  Patna mein chawal ka bhaav            (no data for this: no number is spoken)
+AGENT   Mujhe Patna mein chawal ka bhaav nahi mila. Main andaaza nahi laga sakta. ...
+```
+
+That transcript is real server output (SAMPLE demo data, see below): reproduce it with `npm run judge`.
+
+## What makes it different
+
+| | |
+|---|---|
+| **Hindi, Hinglish and Devanagari together** | Callers mix languages mid-sentence and speech recognition may return Roman or Devanagari spellings. Synonym maps, nukta/chandrabindu folding and speech hints handle both; Hinglish, Hindi and English can be chosen per call. |
+| **Open data, with its receipt** | Every answer speaks the data date and the source. |
+| **It never invents a price** | No matching row means "not found" with no number in the reply. Demo data is announced as SAMPLE out loud, in the SMS and on the dashboard. |
+| **Caller memory** | The caller ID is the memory key: a returning caller gets "press 1 to hear your last question again". |
+| **An SMS to keep** | A short Hinglish summary (with the data date) after an answer or booking. Sending never delays or breaks the call. |
+| **Failure never reaches the caller** | Data outage, disk error, SMS error: each falls back and the call continues. Any unexpected error still returns valid TwiML. |
+
+## Judge quickstart
+
+Needs Node.js 18 or newer. Nothing to install, no accounts, no network.
+
+```sh
+npm run judge     # about a second: plays a whole scripted call against the real server and checks the promises
+npm test          # the full automated suite, including end-to-end runs of the real server process
+npm start         # then open http://localhost:3000/dashboard (calls, bookings, outcomes; numbers masked)
+```
+
+`npm run judge` starts the real webhook server on a loopback port with SAMPLE data and an in-memory store, drives a call over
+HTTP the way Twilio would (greeting, mandi, AQI, an unknown crop, a keypad-then-speech callback booking, goodbye, then a
+second call from the same number), prints what the caller would hear and checks, on the actual output, that: every answer
+announces SAMPLE and speaks a date and source; an unknown crop or city gets "not found" with no number; the booking says no
+real callback is made; each SMS summary carries the SAMPLE label and the data date (a dry run, never sent); and the second
+call gets the returning-caller shortcut. Exit code 1 if any check fails. It is **not** a real phone call: no Twilio, speech
+recognition or text-to-speech is involved. The browser demo on the landing page plays the same recorded call.
 
 ## Links
 
 | | |
 |---|---|
-| Landing page + simulated call (`docs/index.html`) | https://devk-26.github.io/bharat-voice-sahayak/ |
+| Landing page + interactive demo (`docs/index.html`) | https://devk-26.github.io/bharat-voice-sahayak/ |
 | Source code | https://github.com/DevK-26/bharat-voice-sahayak |
-| Live dashboard (`/dashboard`) | `[TODO: only once deployed. Set DASHBOARD_USER and DASHBOARD_PASSWORD first, see Security]` |
-| Demo video | `[TODO: not recorded yet]` |
-| Phone number to call | `[TODO: none yet. A Twilio trial number can only be called from verified numbers]` |
+| Live phone number | Not yet available (next milestone) |
+| Live dashboard (`/dashboard`) | Available once deployed; set `DASHBOARD_USER` and `DASHBOARD_PASSWORD` first, see [Security](#security) |
+| Demo video | Not yet recorded: it follows the first live calls ([DEMO-SCRIPT.md](DEMO-SCRIPT.md) is the shot list) |
 | Architecture (diagram, implemented-vs-planned, roles) | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Operations runbook (deploy, env, logs, backup, uptime, incidents) | [docs/OPERATIONS.md](docs/OPERATIONS.md) |
 | Background-work design (all PLANNED) | [docs/WORKERS.md](docs/WORKERS.md) |
+| Landing-page design research | [docs/DESIGN-RESEARCH.md](docs/DESIGN-RESEARCH.md) |
 | Security policy and known gaps | [SECURITY.md](SECURITY.md) |
-| Launch plan (first users, accounts, checklist) | [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) |
 
-## Honest status
+Built for the Twilio Voice AI Hackathon. The submission write-up is in [DEVPOST.md](DEVPOST.md).
 
-> **Prototype. Feature-complete locally. NOT deployed. NOT tested on a real phone call.**
+## Status
 
-- Everything has only been exercised by automated tests (local loopback server, stub `fetch`, in-memory or temp-dir stores) and `curl`.
-- **No** real Twilio call or SMS has been made; the Dockerfile and `render.yaml` have **not** been built or run; **live BharatData has never been queried**.
-- **No** latency, accuracy or user numbers exist, so none are claimed anywhere in this repo.
-- Phase 4 hardening is **implemented and unit/integration-tested locally**: Twilio signature validation, dashboard login, rate limiting, structured logs, three spoken languages, CSV export, analytics. None of it has met real Twilio traffic: the signature check, for example, is verified against a documentation example and my own signed requests, **not** against a request that Twilio actually sent.
-- Phase 5 adds an **end-to-end smoke suite** that starts the real `node src/server.js` process and drives a whole call over HTTP, a **demo-data seeder**, SEO tags for the landing page, and the ops/architecture/worker docs. All of it is local too: the e2e suite proves the pieces work together on this machine, not that Twilio, Render or a browser agree.
+> **Pre-release: the agent is complete. Not yet deployed. Not yet exercised on a live phone call.**
+
+| Shipped | Next |
+|---|---|
+| Voice agent: mandi prices, city AQI, callback booking, three spoken languages, caller memory, speech or keypad on every turn | Public phone line: deploy and connect a Twilio number; confirm request signatures and speech recognition on real calls |
+| SMS summaries through the Twilio REST API (dry run until credentials are set) | Live open data: connect BharatData (live mode is written and stub-tested) |
+| Authenticated dashboard, JSON and CSV export, structured logs, rate limits, request-signature validation | A real callback process behind the booking feature |
+| Automated suite with end-to-end runs of the real server; zero npm dependencies | More crops, mandis and cities; Marathi and Punjabi; recognition tuning from real call data |
+
+What the evidence is today, stated plainly:
+
+- Everything is exercised by automated tests (a loopback server, stub `fetch`, in-memory or temp-dir stores) and `curl`.
+- **No** real Twilio call or SMS has been made yet; the Dockerfile and `render.yaml` have **not** been built or run; **live BharatData has not been queried yet**.
+- **No** latency, accuracy or usage figures exist, so none are claimed anywhere in this repo.
+- Hardening (Twilio signature validation, dashboard login, rate limiting, structured logs, CSV export, analytics) is **implemented and tested locally**. The signature check, for example, is verified against the worked example in Twilio's documentation and requests signed by the tests, **not** against a request Twilio actually sent.
+- An **end-to-end smoke suite** starts the real `node src/server.js` process and drives a whole call over HTTP. It proves the pieces work together on a development machine, not that Twilio, Render or a browser agree.
 - **PLANNED, not built:** a live Postgres connection (an adapter stub exists, tested with a fake client only), Redis, object storage for recordings, background workers (design note only), a published CDN-served landing page. See [Architecture](#architecture) and [Production stack](#production-stack-implemented-vs-planned).
 
 Details: [What is and is not verified](#what-is-and-is-not-verified).
 
 ## ⚠️ SAMPLE data warning
 
-By default (`DATA_MODE=sample`) every price and AQI value comes from
+Demo-data transparency: by default (`DATA_MODE=sample`) every price and AQI value comes from
 `src/data/sample-data.js`. **Those numbers are made up for demos. They are not
 real prices or real AQI.** The agent says so aloud ("yeh SAMPLE data hai, sirf
 demo ke liye"), results carry `isSample: true`, and the source label is
@@ -82,7 +144,8 @@ it says so and offers a retry. It never invents a value.
 | **End-to-end smoke suite** | `test/e2e.test.js` starts the real server process on an ephemeral port and runs greeting, mandi, AQI, booking, SMS dry run, stats, CSV, dashboard, health, restart and the admin/public split over HTTP, checking TwiML structure and SAMPLE labels. Zero dependencies (`node:test` + `fetch`). | Passes locally; **no real Twilio, browser or deployed host** |
 | **Demo data** | `npm run seed` (`scripts/seed-demo.js`): "Demo Caller N" rows, SAMPLE answers and bookings; `--reset` / `--clear` touch demo rows only. | Tested locally; not a measurement of anything |
 | **Deploy prep** | `Dockerfile` (node:20-alpine, non-root), `render.yaml`. | **Not built or run** |
-| **Landing page** | `docs/index.html`: single offline page with architecture diagram and a simulated call (SAMPLE data). | Script run against a fake DOM, not a real browser |
+| **Landing page** | `docs/index.html`: one self-contained page (inline CSS/JS, no external assets, light/dark, reduced-motion aware) with call-flow and architecture visuals and an interactive simulated call. The call lines are recorded from the real server and a test fails if they drift. | Contrast, structure and drift checked by tests; screenshots reviewed in headless Chromium; **not** tested on real devices or other browsers |
+| **Judge quickstart** | `npm run judge` (`scripts/judge-quickstart.js`): a scripted call against the real server with 12 checks on the product promises; `--json` prints the transcript the landing page embeds (`npm run sync:landing` refreshes it). | Passes locally; **not** a real phone call |
 
 ## Architecture
 
@@ -230,16 +293,20 @@ do not present a seeded dashboard as real usage. Details in [docs/OPERATIONS.md]
 
 ## Landing page (GitHub Pages)
 
-`docs/index.html` is a single self-contained page (inline CSS and JS, no external assets, works offline,
-light/dark aware, mobile responsive). It includes an architecture diagram and an interactive **simulated**
-call using SAMPLE data. Open the file directly in a browser to preview it.
+`docs/index.html` is a single self-contained page (inline CSS and JS, system font stack, no external assets, works
+offline, light/dark aware, reduced-motion aware, mobile responsive). It has a hero, who-it-serves, a call-flow visual, an
+interactive **simulated** call using SAMPLE data, the differentiators, an architecture diagram, the judge quickstart, status
+and an FAQ. Open the file directly in a browser to preview it. The simulated call is **recorded from the real server**
+(`npm run sync:landing` rewrites the embedded JSON from `scripts/judge-quickstart.js`) and `test/landing.test.js` fails if it
+drifts, if a text/background colour pair drops below WCAG AA contrast, or if an external asset or personal detail sneaks in.
+The design reasoning is in [docs/DESIGN-RESEARCH.md](docs/DESIGN-RESEARCH.md).
 
 To publish: push the repo, then GitHub **Settings → Pages → Build and deployment → Deploy from a branch →
 `main` / `/docs`**. Then fill the landing-page link in the Links table above. (Not done yet.)
 
 **SEO (prepared, not live):** `docs/index.html` has a meta description, Open Graph / Twitter card tags and JSON-LD
-`SoftwareApplication` data whose status reads "Prototype (not deployed; not tested on a real phone call)": no rating,
-review, user count, price or download link, because none exists. Everything that needs the real address is a `[TODO]` on
+`SoftwareApplication` data whose status reads "Pre-release (agent complete; public phone line not yet live)": no author, rating,
+review, user count, price or download link, because none applies. Everything that needs the real address is a `[TODO]` on
 purpose: the canonical link and `og:url` are commented out, `docs/robots.txt` and `docs/sitemap.xml` contain
 `[TODO-DOMAIN]`, and there is no `og:image` (no real image exists yet). The steps to finish it are in
 [docs/OPERATIONS.md](docs/OPERATIONS.md#9-publish-the-landing-page-docs). No crawler, social-card preview or rich-results tool has been run against it.
@@ -408,7 +475,7 @@ that was run against the real thing. **Nothing below the first row has been run 
 | Background workers (SMS retry, reminders, data refresh, retention) | nothing; only in-request fire-and-forget (`track`). Design in [docs/WORKERS.md](docs/WORKERS.md); the SMS retry queue was deliberately **not** built (a retry can text the caller twice, and no real failure has been observed) | **PLANNED** (design only) | observed transient SMS failures; a person actually performing callbacks; measured data-lookup latency; real callers (retention) |
 | Object storage (Cloudinary or Cloudflare R2) | nothing | **PLANNED**, only for call recordings/transcripts | the day a recording feature exists, with caller consent |
 | CDN | GitHub Pages serves `docs/` from its own CDN **once published**; not published yet | **PLANNED** | publishing the landing page |
-| Hosting (Render) | `Dockerfile` + `render.yaml` written, never built or deployed. Runbook: [docs/OPERATIONS.md](docs/OPERATIONS.md) | **PLANNED** | after 10 Jan |
+| Hosting (Render) | `Dockerfile` + `render.yaml` written, never built or deployed. Runbook: [docs/OPERATIONS.md](docs/OPERATIONS.md) | **PLANNED** | the first deployment |
 
 ### Postgres upgrade path (Neon)
 
@@ -465,8 +532,8 @@ There is no recording today and no plan to record without consent. If a feature 
 or call recording) and posts a recording-status callback; the server fetches the file and writes it to object storage under
 a random key; the `calls` row stores that key, never a public URL; access is by short-lived signed URL; a retention job
 deletes old objects; callers are told at the start of the call. R2 is plain S3-compatible storage; Cloudinary is aimed at
-media delivery and transformation, which a private audio archive does not need, so R2 is my default guess. I have not
-compared prices or tried either.
+media delivery and transformation, which a private audio archive does not need, so R2 is the default guess. Prices have not
+been compared and neither has been tried.
 
 ### CDN
 
@@ -484,7 +551,7 @@ None of this has been done.
 4. Set the **status callback** to `POST` `PUBLIC_BASE_URL/voice/status` (it only logs `CallStatus`).
 5. For SMS: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`. Trial accounts only text verified numbers, and prefix a trial notice.
 6. Trial accounts only call/receive from verified numbers, and play a trial message first.
-7. **Conversation Relay is not available on trial accounts.** The $25 promo credit and identity verification are still pending, so this classic TwiML `<Gather>` path is the trial-compatible approach.
+7. **Conversation Relay is not available on trial accounts.** The $25 promo credit and identity verification are still pending, so this classic TwiML `<Gather>` path is the trial-compatible approach. Research and a migration plan (nothing built): [docs/CONVERSATION-RELAY.md](docs/CONVERSATION-RELAY.md).
 8. Before going public: set `TWILIO_AUTH_TOKEN` and `PUBLIC_BASE_URL` (exactly the URL configured in the console) so signature validation is on, set `DASHBOARD_USER`/`DASHBOARD_PASSWORD`, and on Render set `TRUST_PROXY=1`. Then make one real test call and check that `/voice` is **not** answered with 403: that is the first real test of the signature code. If it is, compare `PUBLIC_BASE_URL` with the console URL character by character.
 
 ## What is and is not verified
@@ -506,9 +573,9 @@ Verified by `npm test` (automated; no network, no credentials):
 Also checked by hand: starting `npm start` with a temp `STORE_PATH`, driving it with `curl`, restarting it and seeing the returning-caller greeting.
 
 **Not verified:** any real Twilio call (including whether Twilio's real signature matches ours, and en-IN/hi-IN speech and voice quality for the new languages); any real Postgres, Neon, Redis, Cloudinary or R2 service (none is integrated); behaviour behind Render's proxy; Twilio's hi-IN speech recognition with Hinglish/Devanagari input, and
-whether `hints` help; text-to-speech quality; a real SMS (the REST request shape is checked against my
-reading of the API, not against Twilio); BharatData live mode; the dashboard and the landing page in a real browser
-(only their scripts against a fake DOM, plus static checks for external assets and `innerHTML`);
+whether `hints` help; text-to-speech quality; a real SMS (the REST request shape is checked against the
+documented API, not against Twilio); BharatData live mode; the dashboard in a real browser (only its script against a fake DOM, plus static checks for external assets and `innerHTML`);
+the landing page on real devices and in browsers other than headless Chromium (it was reviewed there as screenshots plus a scripted click-through of the demo; contrast, structure, drift and external-asset checks run in `npm test`);
 `docker build` and `render.yaml` (neither has been run); whether Twilio accepts the TwiML (the in-repo validator checks structure, not Twilio's rules); the SEO tags in any crawler, social-card preview or rich-results tool; the runbook's incident steps (no incident has ever happened) and Render-specific advice (read, not operated).
 
 ## Tests
@@ -517,17 +584,16 @@ reading of the API, not against Twilio); BharatData live mode; the dashboard and
 npm test
 ```
 
-280 tests across 26 files using the built-in `node:test` runner; no network, no credentials. Some tests listen on a loopback port or start the real server process (`test/e2e.test.js`, `test/process.test.js`, `test/seed.test.js`), and the store and seed tests write only under the OS temp directory. There is no Playwright or other browser test: that would add dependencies, and the browser pages are covered by fake-DOM tests only.
+294 tests across 28 files using the built-in `node:test` runner; no network, no credentials. Some tests listen on a loopback port or start the real server process (`test/e2e.test.js`, `test/process.test.js`, `test/seed.test.js`), and the store and seed tests write only under the OS temp directory. There is no Playwright or other browser test: that would add dependencies, and the browser pages are covered by fake-DOM tests only.
 (Update the badge at the top of this file if the count changes.)
 
 ## Roadmap
 
-- **Now to 10 Jan 2027 (end-term exams):** nothing beyond this unless time is spare.
-- **After 10 Jan:** deploy, Twilio number, first real test calls; point `DATA_MODE=live` at a real BharatData instance and fix field-name mismatches; tune the Hindi voice and speech recognition.
-- **Mid-Jan:** confirm signature validation against a real Twilio request; consider Conversation Relay if the account is upgraded; more crops/cities.
-- **24 Jan 2027:** internal submit (demo recording, write-up: drafts in `DEVPOST.md` and `DEMO-SCRIPT.md`).
-- **26 Jan 2027:** hackathon deadline.
-- **Later ideas:** a real callback process, district/state-level fallbacks, more languages (Marathi, Punjabi), a live Postgres store, Redis-backed shared rate limits, consented call recording, measuring recognition accuracy on real calls.
+1. **Public phone line.** Deploy, connect a Twilio number, run the first real test calls; confirm request-signature validation against a real Twilio request; tune the Hindi voice and speech recognition.
+2. **Live open data.** Point `DATA_MODE=live` at BharatData and fix any field-name mismatches; speak the source and date on every answer.
+3. **Demo video and write-up.** Recorded from real calls ([DEMO-SCRIPT.md](DEMO-SCRIPT.md), [DEVPOST.md](DEVPOST.md)).
+4. **Real callbacks.** A follow-up process behind the booking feature.
+5. **Reach.** District/state-level fallbacks, more crops, mandis and cities, more languages (Marathi, Punjabi), Conversation Relay where the account allows it, a live Postgres store, Redis-backed shared rate limits, consented call recording, and measuring recognition accuracy on real calls.
 
 ## Contributing
 
@@ -535,10 +601,6 @@ Issues and pull requests are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.
 keep zero npm dependencies, keep `npm test` green, and never add a made-up price/AQI without the SAMPLE label.
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). See [CHANGELOG.md](CHANGELOG.md) for what changed and when.
 
-## Author
-
-Built by Khushi (B.Tech CSE; BS Data Science at IIT Madras) as a solo project.
-
 ## License
 
-MIT, see `LICENSE`. Copyright (c) Khushi. Built for the Twilio Voice AI Hackathon; not affiliated with or endorsed by Twilio.
+MIT, see `LICENSE`. Built for the Twilio Voice AI Hackathon; not affiliated with or endorsed by Twilio.

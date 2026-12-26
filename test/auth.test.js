@@ -4,7 +4,7 @@ import { startApp } from '../test-helpers/app.js';
 import { checkBasicAuth, parseBasicAuth, clientIp } from '../src/security.js';
 import { buildConfig, dashboardAuthMode } from '../src/config.js';
 
-const CREDS = { DASHBOARD_USER: 'khushi', DASHBOARD_PASSWORD: 'p@ss:w0rd/with:colons' };
+const CREDS = { DASHBOARD_USER: 'dashadmin', DASHBOARD_PASSWORD: 'p@ss:w0rd/with:colons' };
 const basic = (user, pass) => `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}`;
 const PROTECTED = ['/dashboard', '/api/stats', '/api/bookings.csv'];
 
@@ -17,10 +17,10 @@ test('parseBasicAuth: valid, password containing colons, malformed and non-Basic
 });
 
 test('checkBasicAuth: right pair passes; wrong user, wrong password, empty, prefix/suffix variants fail', () => {
-  const u = 'khushi';
+  const u = 'dashadmin';
   const p = 'secret-pass';
   assert.equal(checkBasicAuth(basic(u, p), u, p), true);
-  for (const [user, pass] of [['khushi', 'wrong'], ['other', p], ['', ''], ['khushi', 'secret-pas'], ['khushi', `${p}x`], ['KHUSHI', p]]) {
+  for (const [user, pass] of [['dashadmin', 'wrong'], ['other', p], ['', ''], ['dashadmin', 'secret-pas'], ['dashadmin', `${p}x`], ['DASHADMIN', p]]) {
     assert.equal(checkBasicAuth(basic(user, pass), u, p), false, `${user}:${pass}`);
   }
   assert.equal(checkBasicAuth(undefined, u, p), false);
@@ -36,7 +36,7 @@ test('dashboardAuthMode: enabled / disabled / misconfigured', () => {
 
 test('credentials are non-enumerable on the config object', () => {
   const c = buildConfig(CREDS);
-  assert.ok(!JSON.stringify(c).includes('khushi') && !JSON.stringify(c).includes('p@ss'));
+  assert.ok(!JSON.stringify(c).includes('dashadmin') && !JSON.stringify(c).includes('p@ss'));
   assert.ok(!Object.keys(c).some((k) => /password|user/i.test(k)));
 });
 
@@ -63,7 +63,7 @@ test('enabled: wrong user, wrong password and a malformed header are 401; the ri
   const app = await startApp({ env: CREDS });
   try {
     for (const path of PROTECTED) {
-      for (const header of [basic('khushi', 'nope'), basic('nope', CREDS.DASHBOARD_PASSWORD), basic('', ''), 'Basic %%%', 'Bearer abc']) {
+      for (const header of [basic('dashadmin', 'nope'), basic('nope', CREDS.DASHBOARD_PASSWORD), basic('', ''), 'Basic %%%', 'Bearer abc']) {
         const res = await fetch(`${app.base}${path}`, { headers: { Authorization: header } });
         assert.equal(res.status, 401, `${path} ${header}`);
         assert.ok(res.headers.get('www-authenticate'));
@@ -80,11 +80,11 @@ test('enabled: failed attempts are logged (route, reason, never the credentials)
   const app = await startApp({ env: CREDS });
   try {
     await fetch(`${app.base}/api/stats`);
-    await fetch(`${app.base}/api/stats`, { headers: { Authorization: basic('khushi', 'guess-123') } });
+    await fetch(`${app.base}/api/stats`, { headers: { Authorization: basic('dashadmin', 'guess-123') } });
     const failed = app.logs.filter((l) => l.event === 'auth_failed');
     assert.deepEqual(failed.map((l) => l.reason), ['missing_credentials', 'bad_credentials']);
     const all = JSON.stringify(app.logs);
-    assert.ok(!all.includes('guess-123') && !all.includes(CREDS.DASHBOARD_PASSWORD) && !all.includes(Buffer.from('khushi:guess-123').toString('base64')));
+    assert.ok(!all.includes('guess-123') && !all.includes(CREDS.DASHBOARD_PASSWORD) && !all.includes(Buffer.from('dashadmin:guess-123').toString('base64')));
     assert.equal((await fetch(`${app.base}/health`)).status, 200);
     assert.equal((await app.post('/voice', { From: '+919876543210' })).status, 200);
     assert.equal(app.logs.some((l) => l.event === 'dashboard_auth_disabled'), false, 'no "disabled" warning when auth is on');
@@ -108,7 +108,7 @@ test('disabled: routes are open, and a clear warning is logged at start-up and o
 });
 
 test('misconfigured (only one variable set): fails closed with 503, never silently open', async () => {
-  for (const env of [{ DASHBOARD_USER: 'khushi' }, { DASHBOARD_PASSWORD: 'x' }]) {
+  for (const env of [{ DASHBOARD_USER: 'dashadmin' }, { DASHBOARD_PASSWORD: 'x' }]) {
     const app = await startApp({ env });
     try {
       assert.ok(app.logs.some((l) => l.event === 'dashboard_auth_misconfigured' && l.level === 'error'));

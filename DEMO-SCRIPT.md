@@ -23,7 +23,7 @@ caption "SAMPLE DATA - demo only" visible whenever a price or AQI is heard. Do n
 | | | **Voice-over (English):** "Note it tells the caller this is sample demo data, and it gives the data date and source. The real design uses BharatData open data; the numbers you hear today are made up." | |
 | 0:40-1:00 | | **Say:** "Delhi ka AQI" | AQI answer with category and advice, again labelled SAMPLE |
 | 1:00-1:30 | | **Press `3`** (callback). Then **say:** "shaam" (or press `3` again) | "Theek hai. Maine aapke liye shaam ka callback note kar liya hai. Dhyan dijiye, yeh abhi demo service hai, isliye asli callback nahi aayega." |
-| | | **Voice-over:** "It books a callback slot and is honest that this prototype only records it." | |
+| | | **Voice-over:** "It books a callback slot and is honest that it only records the request for now." | |
 | 1:30-1:40 | | **Press `0`** to hang up. | "Dhanyavaad..." |
 | 1:40-1:55 | Phone shows the incoming SMS (**only if SMS is really configured**) | **Voice-over:** "After an answer, it can text a short summary. The text carries the same SAMPLE label." | |
 | 1:55-2:20 | Dial again. | **Voice-over:** "Same number again: it remembers me." Then **press `1`** | "Pichhli baar aapne ... poochha tha. Wahi phir se sunne ke liye ek dabaiye..." then repeats the answer |

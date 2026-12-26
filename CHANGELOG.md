@@ -1,17 +1,19 @@
 # Changelog
 
 All notable changes to this project are recorded here. Format loosely follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project is a prototype and has no tagged releases yet;
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project is pre-release and has no tagged releases yet;
 version numbers match `package.json`.
 
 Everything below describes behaviour verified only by automated tests and `curl` on a development machine.
-Nothing has been deployed or tested on a real phone call. All prices/AQI are made-up SAMPLE data.
+Nothing has been deployed or exercised on a live phone call yet. All prices/AQI in demos are made-up SAMPLE data.
 
 ## [0.4.0] - Phase 5: benchmark quality checklist (unreleased)
 
 Verified by automated tests on a development machine only: no real Twilio call, SMS, Postgres, browser, crawler or deployment.
 
 ### Added
+- `scripts/judge-quickstart.js` (`npm run judge`): plays a scripted call against the real server (SAMPLE data, in-memory store, capturing SMS sender) and runs 12 checks on the product promises. `scripts/sync-landing.js` (`npm run sync:landing`) records that call into the landing page so the simulated demo cannot drift from the code.
+- `test/judge.test.js`, `test/landing.test.js`: the judge script, demo-drift, WCAG AA contrast computed from the page's own colour tokens, semantics/accessibility, no-external-assets and size budget, no personal details in public files.
 - `test/e2e.test.js`: end-to-end smoke suite. Starts the real `node src/server.js` process on an ephemeral port with a file store and drives it only over HTTP: signed webhooks for greeting, mandi, AQI, booking and goodbye, then `/voice/status`, `/api/stats`, `/api/bookings.csv`, `/dashboard`, `/health`, a real restart (returning-caller greeting), the public/admin split, clean `SIGTERM`, and no secret or full number on stdout. TwiML is checked by a small zero-dependency validator (`test-helpers/twiml-check.js`, itself tested against broken documents). No Playwright: zero npm dependencies kept.
 - `scripts/seed-demo.js` (`npm run seed`): clearly labelled demo data ("Demo Caller N", fake numbers `+9100000000NN`, SAMPLE answers, SAMPLE-flagged bookings, SMS as dry runs, latency 0). `--reset` and `--clear` remove demo rows only; a corrupt store file is refused and left untouched. Tests in `test/seed.test.js`, including a real child-process run followed by the real server serving the seeded file.
 - Landing page SEO (`docs/index.html`): meta description, Open Graph and Twitter card tags, JSON-LD `SoftwareApplication` with an honest status and no rating, review, user count, price or download link; `docs/robots.txt` and `docs/sitemap.xml`. The canonical link, `og:url` and the domain are `[TODO]` placeholders (commented out) until the page has a real address; there is no `og:image`.
@@ -25,7 +27,9 @@ Verified by automated tests on a development machine only: no real Twilio call, 
 ### Changed
 - `SECURITY.md` brought in line with the code and extended: signature validation needs an explicit `PUBLIC_BASE_URL` (with SMS credentials set and no `PUBLIC_BASE_URL`, a forged `From` makes the server attempt a text to that number: found and confirmed on a local test server, documented in SECURITY.md and the README, **not changed in code**); no password lockout beyond the rate limit; `/health` is public; `TRUST_PROXY` must match reality; client IPs are logged on security events; roles; demo-data tool.
 - README: links, honest status, features, roles, production-stack table (workers row), verified / not verified, and a diagram node for background workers (PLANNED).
-- Tests: 254 -> 280 (new files: e2e, seed; new docs tests; 4 tests for the SMS signature gate). Version 0.4.0.
+- Presentation rework: README, `DEVPOST.md` and the landing page now lead with who the agent serves, what a caller does, the differentiators, an architecture visual and a judge quickstart; status is stated as Shipped / Next. Personal details and apologetic framing removed everywhere (licence holder is now "Bharat Voice Sahayak contributors"); maintainer-private career and launch notes moved to a git-ignored `private/` folder.
+- Landing page (`docs/index.html`) redesigned: type and spacing scales, light/dark tokens, hero phone, call-flow and architecture visuals, interactive demo (now with an unknown-crop case and a "call again" caller-memory scene), FAQ, reduced-motion support. Research and audit in `docs/DESIGN-RESEARCH.md`.
+- Tests: 254 -> 294 (new files: e2e, seed, judge, landing; new docs tests; 4 tests for the SMS signature gate). Version 0.4.0.
 
 ## [0.3.0] - Phase 4: hardening (unreleased)
 
@@ -43,7 +47,7 @@ Verified by automated tests on a development machine only: no real Twilio call, 
 - Friendly HTML 404/500/401/429 pages for browser routes; webhooks always return valid TwiML on error (spoken apology + hangup).
 - Store interface (`src/storage/`), a Postgres adapter **stub** (fake-client tests only; needs a driver this repo does not ship) and the schema.
 - `HEAD /health`; graceful `SIGTERM` handling.
-- Docs: README security/env/architecture/production-stack sections, `LAUNCH-CHECKLIST.md`, extended `RESUME-KIT.md`.
+- Docs: README security/env/architecture/production-stack sections.
 - Tests: 128 -> 254 (new files: signature, auth, ratelimit, logger, i18n, export, edge, pages, storage, config, docs, process).
 
 ### Changed
@@ -65,7 +69,6 @@ Verified by automated tests on a development machine only: no real Twilio call, 
   reference, security status table, placeholder links clearly marked.
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue templates (bug, feature), pull request template.
 - `.github/workflows/ci.yml` (Node 18/20/22, `npm test`). Written locally; may need adding manually, see the file header.
-- `RESUME-KIT.md`: resume bullets, project descriptions, interview Q&A, LinkedIn draft, Devpost taglines.
 - `test/hardening.test.js` (7 tests): data-layer crash on `/voice/respond` speaks an apology and logs `error`;
   generic 500 JSON from the catch-all handler; oversized request bodies; 404 for unknown routes/methods;
   `buildSummary` returns `''` for unknown payloads; caller-cap pruning in the store.

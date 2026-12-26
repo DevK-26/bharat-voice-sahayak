@@ -1,12 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { GREETING } from '../src/conversation.js';
 
 // Documentation honesty checks: the docs must not drift from the code or overclaim.
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const readme = read('README.md');
+// RESUME-KIT.md and LAUNCH-CHECKLIST.md are maintainer-private notes kept in the git-ignored private/ folder (they hold
+// personal career details that do not belong in the public project). Their checks run when the files are present locally.
+const privateDoc = (f) => (existsSync(new URL(`../private/${f}`, import.meta.url)) ? readFileSync(new URL(`../private/${f}`, import.meta.url), 'utf8') : null);
+const hasPrivate = (f) => ({ skip: privateDoc(f) === null ? `private/${f} not present` : false });
 const mermaid = /```mermaid\n([\s\S]*?)```/.exec(readme)[1];
 const nodeLines = mermaid.split('\n').filter((l) => /\["|\[\("|\{\{"|\(\[?"/.test(l) && /<br\/>|IMPLEMENTED|PLANNED/.test(l));
 
@@ -38,14 +42,14 @@ test('README never claims a planned service is integrated or live', () => {
   assert.match(readme, /fake client/);
 });
 
-test('every document keeps the honest status: not deployed, not tested on a real call, SAMPLE labelled', () => {
-  assert.match(readme, /NOT deployed\. NOT tested on a real phone call/);
+test('every document keeps the honest status: not yet deployed, not yet exercised on a live call, SAMPLE labelled', () => {
+  assert.match(readme, /Not yet deployed\. Not yet exercised on a live phone call/);
   assert.match(readme, /SAMPLE data warning/);
   assert.match(read('SECURITY.md'), /local tests only/);
 });
 
-test('RESUME-KIT has 20 numbered questions, the three required storage answers, both scripts and a Targets section', () => {
-  const kit = read('RESUME-KIT.md');
+test('RESUME-KIT has 20 numbered questions, the three required storage answers, both scripts and a Targets section', hasPrivate('RESUME-KIT.md'), () => {
+  const kit = privateDoc('RESUME-KIT.md');
   const qs = [...kit.matchAll(/^\*\*Q(\d+)\./gm)].map((m) => Number(m[1]));
   assert.deepEqual(qs, Array.from({ length: 20 }, (_, i) => i + 1));
   assert.match(kit, /\*\*Q13\. Why a JSON store now, and when would you move to Postgres\?\*\*/);
@@ -58,8 +62,8 @@ test('RESUME-KIT has 20 numbered questions, the three required storage answers, 
   assert.ok(!/\| \*\*Met\*\* \|/.test(kit), 'no target is marked met');
 });
 
-test('LAUNCH-CHECKLIST: every stage, the channel list, who-does-what and a Targets section that claims nothing', () => {
-  const doc = read('LAUNCH-CHECKLIST.md');
+test('LAUNCH-CHECKLIST: every stage, the channel list, who-does-what and a Targets section that claims nothing', hasPrivate('LAUNCH-CHECKLIST.md'), () => {
+  const doc = privateDoc('LAUNCH-CHECKLIST.md');
   for (const stage of ['Stage 1: repository', 'Stage 2: Render', 'Stage 3: Twilio number', 'Stage 6: demo video', 'Stage 7: analytics', 'Stage 8: feedback link', 'Stage 9: uptime check']) {
     assert.ok(doc.includes(stage), stage);
   }
@@ -73,7 +77,7 @@ test('LAUNCH-CHECKLIST: every stage, the channel list, who-does-what and a Targe
 });
 
 test('docs invent no figures: no unfilled placeholders, no "N users" / uptime / accuracy claims', () => {
-  for (const f of ['README.md', 'LAUNCH-CHECKLIST.md', 'RESUME-KIT.md', 'SECURITY.md', 'CHANGELOG.md', 'DEVPOST.md', 'docs/OPERATIONS.md', 'docs/ARCHITECTURE.md', 'docs/WORKERS.md']) {
+  for (const f of ['README.md', 'SECURITY.md', 'CHANGELOG.md', 'DEVPOST.md', 'docs/OPERATIONS.md', 'docs/ARCHITECTURE.md', 'docs/WORKERS.md']) {
     const text = read(f);
     assert.doesNotMatch(text, /@@\w+@@/, `${f} has an unfilled placeholder`);
     assert.doesNotMatch(text, /\b\d[\d,]*\+? (active )?(users|callers) (so far|have|called)/i, f);
@@ -86,13 +90,13 @@ test('the landing page greeting is the real greeting (the simulated call must no
   assert.ok(html.includes(GREETING), 'docs/index.html greeting differs from conversation.js GREETING');
 });
 
-test('the test count stated in the README, RESUME-KIT and CHANGELOG matches the suite', () => {
+test('the test count stated in the README, CHANGELOG (and the private RESUME-KIT, when present) matches the suite', () => {
   const files = readdirSync(new URL('../test/', import.meta.url)).filter((f) => f.endsWith('.test.js'));
   let count = 0;
   for (const f of files) count += (readFileSync(new URL(`../test/${f}`, import.meta.url), 'utf8').match(/^test\(/gm) ?? []).length;
   assert.match(readme, new RegExp(`tests-${count}%20passing`), `README badge should say ${count}`);
   assert.match(readme, new RegExp(`\\b${count} tests across ${files.length} files`), `README should say ${count} tests across ${files.length} files`);
-  assert.match(read('RESUME-KIT.md'), new RegExp(`\\*\\*${count} automated tests\\*\\*`));
+  if (privateDoc('RESUME-KIT.md') !== null) assert.match(privateDoc('RESUME-KIT.md'), new RegExp(`\\*\\*${count} automated tests\\*\\*`));
   assert.match(read('CHANGELOG.md'), new RegExp(`254 -> ${count}`), 'CHANGELOG newest entry should say 254 -> ' + count);
 });
 
@@ -112,7 +116,7 @@ test('landing page SEO: description, Open Graph, Twitter card; canonical and og:
   assert.match(head, /<!-- TODO: <link rel="canonical" href="https:\/\/\[TODO-DOMAIN\]\/"> -->/);
   assert.match(head, /<!-- TODO: <meta property="og:url" content="https:\/\/\[TODO-DOMAIN\]\/"> -->/);
   // the preview text must not overclaim either
-  for (const m of head.matchAll(/(?:name="description"|og:description"|twitter:description") content="([^"]+)"/g)) assert.match(m[1], /SAMPLE|[Pp]rototype/, m[1]);
+  for (const m of head.matchAll(/(?:name="description"|og:description"|twitter:description") content="([^"]+)"/g)) assert.match(m[1], /SAMPLE/, m[1]);
 });
 
 test('JSON-LD is valid, honest about status, and carries no rating, review, user count, price or download claim', () => {
@@ -122,12 +126,12 @@ test('JSON-LD is valid, honest about status, and carries no rating, review, user
   const ld = JSON.parse(blocks[0][1]);
   assert.equal(ld['@context'], 'https://schema.org');
   assert.equal(ld['@type'], 'SoftwareApplication');
-  assert.match(ld.creativeWorkStatus, /Prototype/);
-  assert.match(ld.creativeWorkStatus, /not deployed/i);
-  assert.match(ld.description, /not deployed/i);
+  assert.match(ld.creativeWorkStatus, /Pre-release/);
+  assert.match(ld.creativeWorkStatus, /not yet live/i);
+  assert.match(ld.description, /not yet live/i);
   assert.match(ld.description, /SAMPLE/);
   assert.equal(ld.softwareVersion, JSON.parse(read('package.json')).version, 'version matches package.json');
-  const forbidden = ['aggregateRating', 'review', 'offers', 'price', 'ratingValue', 'ratingCount', 'reviewCount', 'interactionStatistic', 'userInteractionCount', 'downloadUrl', 'installUrl', 'url'];
+  const forbidden = ['aggregateRating', 'review', 'offers', 'price', 'ratingValue', 'ratingCount', 'reviewCount', 'interactionStatistic', 'userInteractionCount', 'downloadUrl', 'installUrl', 'url', 'author', 'creator', 'publisher'];
   const keys = [];
   const walk = (v) => { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { keys.push(k); walk(x); } };
   walk(ld);
@@ -163,7 +167,7 @@ test('docs/ARCHITECTURE.md: its diagram is identical to the README diagram, and 
     assert.doesNotMatch(row, /\*\*IMPLEMENTED/, `${layer} must not claim IMPLEMENTED`);
   }
   for (const layer of ['Web server', 'Database |', 'Edge protections', 'Roles']) assert.ok(rows.find((l) => l.startsWith(`| ${layer}`) || l.startsWith(`| ${layer.replace(' |', '')} |`)), layer);
-  assert.match(arch, /Not deployed\. Not tested on a real phone call/);
+  assert.match(arch, /Not yet deployed\. Not yet exercised on a live phone call/);
 });
 
 test('docs/WORKERS.md is design only: says nothing is built, every worker is PLANNED, and the SMS retry decision is explained', () => {
@@ -185,7 +189,7 @@ test('docs/WORKERS.md is design only: says nothing is built, every worker is PLA
 test('docs/OPERATIONS.md: all required runbook sections exist and every log event / env var it names exists in the code', () => {
   const ops = read('docs/OPERATIONS.md');
   for (const h of ['## 1. Deploy', '## 2. Environment', '## 3. Logs', '## 4. Backup and restore', '## 5. Uptime check', '## 6. Incident steps', '## 8. Demo data']) assert.ok(ops.includes(h), h);
-  assert.match(ops, /never been deployed/);
+  assert.match(ops, /has not been deployed yet/);
   const source = ['server.js', 'storage/index.js', 'logger.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   const logSection = ops.slice(ops.indexOf('## 3. Logs'), ops.indexOf('## 4. Backup'));
   const events = [...logSection.matchAll(/^\| ((?:`[a-z_]+`(?:, )?)+) \|/gm)].flatMap((m) => [...m[1].matchAll(/`([a-z_]+)`/g)].map((x) => x[1])).filter((e) => e !== 'event');
@@ -214,7 +218,7 @@ test('SECURITY.md matches the code: each protection it names exists, and the for
 });
 
 test('README links the new docs and the seed/e2e work; the roles section is honest about being minimal', () => {
-  for (const link of ['docs/ARCHITECTURE.md', 'docs/OPERATIONS.md', 'docs/WORKERS.md', 'SECURITY.md', 'LAUNCH-CHECKLIST.md']) {
+  for (const link of ['docs/ARCHITECTURE.md', 'docs/OPERATIONS.md', 'docs/WORKERS.md', 'docs/DESIGN-RESEARCH.md', 'SECURITY.md']) {
     assert.ok(readme.includes(`](${link}`), `README links ${link}`);
     assert.ok(readFileSync(new URL(`../${link}`, import.meta.url)).length > 500, `${link} exists`);
   }
@@ -223,4 +227,24 @@ test('README links the new docs and the seed/e2e work; the roles section is hone
   assert.deepEqual(Object.keys(JSON.parse(read('package.json')).dependencies ?? {}), [], 'still zero npm dependencies');
   assert.deepEqual(Object.keys(JSON.parse(read('package.json')).devDependencies ?? {}), []);
   assert.match(readme, /No sign-up, per-user accounts, role editing, write access or audit trail/);
+});
+
+// ----------------------------------------------------------------------------- Professional rework: positioning docs
+
+test('docs/DESIGN-RESEARCH.md cites its sources, lists applied patterns and states what the research did not establish', () => {
+  const doc = read('docs/DESIGN-RESEARCH.md');
+  for (const heading of ['## What was consulted', '## Patterns applied', '## Hackathon-judge audit']) assert.ok(doc.includes(heading), heading);
+  assert.match(doc, /\*\*Not established by this research\*\*/);
+  assert.match(doc, /not measured/i, 'performance numbers are targets, not measurements');
+  for (const src of ['WCAG 2.2', 'web.dev', 'Vapi', 'ElevenLabs']) assert.ok(doc.includes(src), src);
+  assert.match(doc, /no assets|No assets/);
+});
+
+test('DEVPOST.md follows the README positioning: users, differentiators, judge quickstart; no unverifiable numbers or placeholders', () => {
+  const dev = read('DEVPOST.md');
+  for (const h of ['## The problem', '## What it does', '### Demo-data transparency', '## Try it in a minute', '## What\'s next']) assert.ok(dev.includes(h), h);
+  for (const phrase of ['farmer', 'shopkeeper', 'npm run judge', 'date and source', 'never invents']) assert.ok(dev.toLowerCase().includes(phrase.toLowerCase()), phrase);
+  assert.doesNotMatch(dev, /\[TODO/);
+  assert.doesNotMatch(dev, /\b\d{2,}\s+automated tests\b/, 'no stale pinned test count');
+  assert.ok(readme.includes('## Judge quickstart') && readme.includes('## Who it serves') && readme.includes('## What makes it different'));
 });

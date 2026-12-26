@@ -1,6 +1,6 @@
 # Architecture
 
-**Status: prototype. Not deployed. Not tested on a real phone call.** This page consolidates the architecture diagram, the
+**Status: pre-release. Not yet deployed. Not yet exercised on a live phone call.** This page consolidates the architecture diagram, the
 request flow, the data model and an implemented-versus-planned table in one place. It does not add claims: the README is
 the status of record, and `test/docs.test.js` checks that the diagram below is **identical** to the README's and that no
 planned service is ever labelled implemented.

@@ -1,13 +1,15 @@
 {
   "name": "bharat-voice-sahayak",
   "version": "0.4.0",
-  "description": "Hindi/Hinglish phone agent for mandi prices, city AQI and callback booking (Twilio Voice webhook).",
+  "description": "Hindi/Hinglish voice agent that speaks government mandi prices and city AQI, with date and source, over an ordinary phone call (Twilio Voice webhook).",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "seed": "node scripts/seed-demo.js"
+    "seed": "node scripts/seed-demo.js",
+    "judge": "node scripts/judge-quickstart.js",
+    "sync:landing": "node scripts/sync-landing.js"
   },
   "engines": {
     "node": ">=18"
