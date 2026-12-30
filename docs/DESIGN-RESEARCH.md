@@ -56,3 +56,62 @@ did **not** establish. Patterns only: no assets, copy, layouts or code were copi
 
 A real phone number, a demo video recorded from real calls, real BharatData output, and any usage evidence. These cannot
 be produced by editing docs and are deliberately not simulated.
+
+---
+
+## 2026-12-30: submission-readiness pass
+
+### How this section was produced (read this first)
+
+**No web access was available in this pass.** The page fetch tool was not granted, so none of the sites below were opened,
+and nothing here is a fresh observation of how they look today. The patterns come from the first pass above (which did
+fetch ElevenLabs and Vapi and read third-party breakdowns) plus working knowledge of the other sites, and they are
+described at the level of structure and habit, not pixels or copy. Where I am less sure of a detail it says "from memory".
+No copy, asset, layout or code was taken from any of them. Re-check each against the live site before quoting any of it.
+
+### Patterns adopted (each one is traced to a change in `docs/index.html`)
+
+| # | Pattern (source) | What we do with it | Where |
+|---|---|---|---|
+| P1 | **Product output next to the headline** (Stripe's homepage and docs pair an explanation with a real request and response) | The hero's right column is the product's actual response: a transcript recorded from the running server, with a data-date and source slip under each answer | `#top` |
+| P2 | **Speaker-labelled transcript instead of chat bubbles** (ElevenLabs agent demos and Retell's call views label each turn; third-party breakdowns, not re-fetched) | Turns are rows with a small caps label (CALLER, SAHAYAK, SMS) and no rounded bubbles. The caller's utterance is a highlighted phrase, the agent's line has a left rule | `.b`, hero card, `#demo` |
+| P3 | **Demo straight after the hero, labelled for what it costs the visitor** (Vapi; "no sign-up, runs in your browser" style labels) | `#demo` is the second section. Its badge says "Simulation, SAMPLE data" and the line under it says it is recorded server output and no call is made | `#demo` |
+| P4 | **Hairlines and one accent, not shadows and cards** (Linear) | Sections are separated by a 2 px ink rule; boxes use 1 px lines and no box-shadow; green is the only action colour | tokens, `section` |
+| P5 | **Display type carries the hierarchy; tight tracking, long measure for body** (Linear, Stripe) | Serif display stack for headings (system serifs, no font request), system sans for body at 1.65, headings at -0.02em, text capped near 62 characters | `h1`, `h2`, `.lead` |
+| P6 | **Dense plain tables with tabular figures, no hero imagery** (Zerodha) | The "who calls" section is a table (who, what they say, what they hear) with `tabular-nums`, not three icon cards | `#who` |
+| P7 | **The data's own table shape** (Agmarknet-style price lists report Min, Max and Modal per commodity per market per date; AQI reports follow the CPCB bands) | Answers are shown as range, modal, mandi, date and source, in the order a mandi price list uses, so a reader who knows the format recognises it | `#who`, hero slip |
+| P8 | **Keys as keycaps** (Raycast shows shortcuts as keycap glyphs) | The phone keypad menu (1 mandi, 2 AQI, 3 callback, 0 end, 8 English, 9 Hindi) is drawn as keycaps, because the keys are the interface | `#call` |
+| P9 | **Quickstart as numbered steps plus a copyable terminal block with real output** (Twilio's docs and quickstarts) | `#check` keeps the three steps and the copy button, and the terminal shows output from `npm run judge` | `#check` |
+| P10 | **Proof without logos: a changelog, a test run and a repo link** (Linear and Stripe publish changelogs; this project has `CHANGELOG.md`, `npm run judge`, and 294 tests) | Trust comes from checks a visitor can run. The page names the test count (asserted equal to the real count by `test/landing.test.js`) and links the source | `#check`, `#status` |
+| P11 | **Colour taken from the subject, one signal reserved for the thing that must not be missed** | Wheat-paper background, earth-brown ink, field green for actions, chilli red used for SAMPLE stamps and focus rings only. Dark theme keeps the same roles | `:root` tokens |
+| P12 | **Motion only for state change** (Linear, Stripe docs) | No scroll reveals, no animated waveform, no hover lifts. Transitions on button colour, and the hero transcript loop, run only under `prefers-reduced-motion: no-preference` | `@media` blocks |
+
+Type scale: a 1.25 modular scale as before. Spacing: 4 px base, 96 px between sections. Both are our own decisions, not
+figures from a design system.
+
+### Patterns rejected, and why
+
+| # | Pattern (where it is common) | Why not here |
+|---|---|---|
+| R1 | **Customer-logo wall and "trusted by N businesses" stat band** (Razorpay, Vapi, Retell and most B2B pages) | There are no customers, users or usage numbers. A logo row or a stat band would be invented |
+| R2 | **Gradient or glow hero with frosted cards** (the common dark "AI product" look) | It is the main template tell, it carries no information, and the first version of this page had soft radial glows and a blurred header that are now removed |
+| R3 | **Voice orb or animated waveform as the hero** (ElevenLabs and Vapi style) | No audio exists to visualise. An animated waveform implies a live voice that has not been recorded |
+| R4 | **"Call me now" widget or phone-number input** (Vapi and Retell demo widgets) | No number is connected and no real call has happened. The page must not offer one |
+| R5 | **Scroll-triggered reveals, parallax and a sticky blurred header** (common on Stripe-like marketing pages) | Content slides in after paint, which hurts screenshots, link previews and print, and adds motion for no meaning. Header is solid and static |
+
+Also left out: a pricing section (nothing is sold), an enterprise or compliance grid (no certifications are held), and a
+customer-quote carousel (no quotes exist; the scenarios on the page are labelled as scenarios).
+
+### Type choice, justified
+
+The previous version used one system sans for everything. The headings now use a serif system stack
+(`"Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif`) because the subject is printed price
+lists and newspaper commodity tables, and a text serif reads as a ledger rather than as a SaaS dashboard. Body text stays
+on the system sans, so Devanagari falls back to the OS's own Hindi font and there is no web-font request, no layout shift
+from font loading, and the page still works offline. Prices and dates use tabular figures so columns line up.
+
+### Not done, still open
+
+Core Web Vitals were not measured. The page was not tested on real phones or in browsers other than headless Chromium.
+Serif fallback differs by operating system (the stack was chosen so every fallback is a text serif); the 360 px layout was
+checked in Chromium only.

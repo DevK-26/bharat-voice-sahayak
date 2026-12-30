@@ -1,9 +1,10 @@
 # Operations runbook
 
-**Status: written ahead of the first deployment.** Bharat Voice Sahayak has not been deployed yet and has not taken a
+**Status: written ahead of the first live call.** Bharat Voice Sahayak was deployed on Render's free tier on 30 Dec 2026 in
+SAMPLE mode (https://bharat-voice-sahayak.onrender.com; `/health` returned `ok`, the dashboard answered 401 without credentials), has no phone number connected and has not taken a
 live phone call, so nothing here comes from an incident. The commands marked *run locally* were run against a local
-server while writing this; everything about Render or Twilio is from reading their configuration, **not** from operating
-them. First-time setup steps (accounts, console clicks) are in the README's
+server while writing this; apart from that one deployment and its two checks, everything about Render or Twilio is from
+reading their configuration, **not** from operating them. First-time setup steps (accounts, console clicks) are in the README's
 [Twilio console steps](../README.md#twilio-console-steps-still-to-do); this file is for running the thing afterwards.
 
 One process, one JSON file, no database, no queue: this runbook is short on purpose. See [ARCHITECTURE.md](ARCHITECTURE.md)
@@ -15,7 +16,7 @@ for what exists and what is only planned.
 |---|---|
 | Artifact | `Dockerfile` (`node:20-alpine`, non-root `node` user, copies `package.json` and `src/` only, no install step) |
 | Blueprint | `render.yaml`: one free Render web service, health check `/health`, every variable `sync: false` (values are typed into Render, never committed) |
-| Verified | **Neither file has ever been built or run.** `docker build` and a Render deploy are untested. |
+| Verified | **Neither file has been built or run on the dev machine.** One Render free-tier deploy was made on 30 Dec 2026 (SAMPLE mode; `/health` returned `ok`; `/dashboard` returned 401 without credentials). Steps 3 and 4 below are not done: `PUBLIC_BASE_URL` and all `TWILIO_*` variables are unset. |
 
 Order that avoids a locked-out first boot (see the README's Twilio console steps):
 
@@ -27,7 +28,7 @@ Order that avoids a locked-out first boot (see the README's Twilio console steps
 Roll back = redeploy the previous commit. There is no migration step: the store is a JSON file that the code reads
 defensively (unknown or junk entries are dropped on load, a corrupt file is moved aside).
 
-**Free-plan caveats** (from `render.yaml`, not yet observed): the service sleeps when idle, so the first request after a
+**Free-plan caveats** (from `render.yaml`; the sleep and cold-start behaviour has not been measured): the service sleeps when idle, so the first request after a
 sleep is slow and Twilio gives up on a slow webhook; wake it with `curl https://<host>/health` before any demo. The disk is
 ephemeral, so `data/store.json` is reset by every restart or deploy.
 
@@ -146,9 +147,21 @@ After any incident write down what happened and what you changed in CHANGELOG.md
 demo data, `--clear` removes it; real rows are never touched. Stop the server first. Seeded latency is 0 and is **not a
 measurement**: never present a seeded dashboard as usage. The script is not in the Docker image; run it from a checkout.
 
-## 9. Publish the landing page (docs/)
+## 9. The landing page (docs/) is live on GitHub Pages
 
-Settings → Pages → `main` / `/docs`. Then, because the real address is unknown until then: uncomment and fill the
-canonical link and `og:url` in `docs/index.html`, replace `[TODO-DOMAIN]` in `docs/sitemap.xml`, and in `docs/robots.txt`
-(which crawlers read only at the root of a host, so it matters with a custom domain, not under `github.io/<repo>/`).
-Not done.
+The landing page is published from `main` / `/docs` at **https://devk-26.github.io/bharat-voice-sahayak/**. Its canonical
+link, `og:url` and `docs/sitemap.xml` carry that address. `docs/robots.txt` is ignored under a project path (crawlers read
+only the host root), so it is a placeholder for a future custom domain, not a control. There is no `og:image`: no real
+artwork or screenshot exists and none is invented.
+
+After any change under `docs/` (or any change to a spoken line, which changes the recorded call embedded in the page):
+
+1. `npm run sync:landing`, then `npm test` and `npm run judge`. The landing tests fail if the recorded call, the quoted
+   lines, the `npm test` count shown on the page or the colour contrast drift.
+2. Push to `main`, wait for the Pages build (repository **Actions** tab, or **Settings, Pages**).
+3. Open the live URL in a private window. Check that the greeting and the SAMPLE labels show, the demo plays, the
+   canonical link is the URL above, and `/sitemap.xml` loads.
+4. Look at it at 360 px wide and in dark mode.
+5. If the phone line or the status changed, re-read the Status section and the FAQ: they must never say "live" before
+   a real number is connected and a real call has been made.
+6. Not checked yet, and worth doing once: a search-console fetch, a social-card preview and a rich-results test.

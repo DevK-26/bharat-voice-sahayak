@@ -85,7 +85,7 @@ is a fresh webhook. Under Relay it is explicit and controllable:
 | Item | What is known | Label |
 |---|---|---|
 | Conversation Relay on a trial account | Twilio's trial page lists Speech Recognition and Text-to-Speech as allowed on trial. Conversation Relay appears **only in the table of free units granted after upgrade** (30 units), not among trial features. No page read says in a sentence that trials are blocked, but the README's statement is consistent with that table | FROM TWILIO DOCS, indirect. The only way to be certain is to try it on the account |
-| Onboarding step | The AI/ML terms must be accepted first: Console, **Voice, Settings, Privacy & Security** (legacy console: the Predictive and Generative AI/ML Features Addendum under General settings). This is an account-level legal acceptance, so it is Khushi's decision, not a code change | FROM TWILIO DOCS |
+| Onboarding step | The AI/ML terms must be accepted first: Console, **Voice, Settings, Privacy & Security** (legacy console: the Predictive and Generative AI/ML Features Addendum under General settings). This is an account-level legal acceptance, so it is the maintainer's decision, not a code change | FROM TWILIO DOCS |
 | Other trial limits that apply to every voice path | Calls only to verified numbers (the trial page says up to 5), only within the sign-up country, 75 free call minutes, trial ends after 30 days; the README also notes a trial message plays first | FROM TWILIO DOCS (the trial-message line is from the README, not re-read) |
 | The "$25 promo credit" and "identity verification" in the README | Not something Twilio's public pages describe; Twilio's own pricing FAQ mentions $15 of trial credit, a different thing. Whether a promo credit or a completed identity check **lifts the trial restrictions** (as an upgrade would) cannot be answered from documentation. The Console's trial banner and the account status will say | NOT VERIFIED. Needs a look at the console |
 | What stays true on trial | The Gather path works within the limits above, which is why it is the one implemented | per the README, not exercised |
@@ -120,7 +120,7 @@ number quoted for either path would be invented. Qualitatively, from the docs an
 
 - The project has a **zero npm dependencies** rule (`CONTRIBUTING.md`). Node has no built-in WebSocket *server*. A socket
   endpoint therefore needs either a hand-written RFC 6455 implementation or an explicit exception for a library such as
-  `ws`. This is a decision for Khushi, not a detail.
+  `ws`. This is a decision for the maintainer, not a detail.
 - State moves from the URL to per-call memory on the server, which a free host that sleeps or restarts mid-call would
   lose. Conversely, signature checks and rate limits move from "every request" to "the handshake".
 - Render's free web service sleeps when idle (already noted in `render.yaml`). Whether it carries long-lived WebSocket

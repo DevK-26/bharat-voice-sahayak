@@ -1,58 +1,67 @@
 # Bharat Voice Sahayak: Devpost submission
 
+Paste-ready. Each `##` section below is one Devpost field (the table maps them). Re-read the status lines and the
+**Links** section just before pasting: they must match what is true that day.
+
+| Devpost field | Section here |
+|---|---|
+| Project name | the title above |
+| Elevator pitch | Tagline |
+| Inspiration | The problem |
+| What it does | What it does |
+| How we built it | How we built it, How it works with Twilio |
+| Challenges we ran into | Challenges |
+| Accomplishments that we're proud of | Accomplishments |
+| What we learned | What we learned |
+| What's next | What's next |
+| Built with | Built with |
+| Try it out links | Links |
+
 ## Tagline
 
-Government data, spoken over a plain phone call. A Hindi/Hinglish voice agent that gives mandi prices and city air quality,
-with the date and source on every answer, and never invents a number.
+Mandi prices and city air quality over a plain phone call, in Hindi and Hinglish. Every answer speaks its date and source,
+and the agent never invents a number.
 
 ## The problem
 
-Government open data on crop market (mandi) prices and air quality exists, but it lives on websites and apps. A farmer
-deciding whether to take a crop to the mandi today, an elderly caller deciding whether the air is safe for the family, or a
-small shopkeeper buying stock needs **one fact, in their own language, right now**. Many of them have a basic phone, a
-patchy data plan, or simply prefer speaking Hindi to navigating a dashboard. A phone call is the interface almost
-everybody already has.
+Government open data on crop market (mandi) prices and on air quality exists, but it sits on websites and in apps. The
+people who could use it most are often the ones who never open those: a farmer deciding whether a trip to the mandi is worth
+it today, a family deciding whether the children should stay indoors, a shopkeeper pricing stock. Many of them have a basic
+phone, a thin data plan, or a plain preference for speaking Hindi over navigating a dashboard. They need one fact, in their
+own words, now. A phone call is the screen almost everyone already has.
 
 ## What it does
 
-A caller dials a number and talks (or presses keys). In about the time it takes to ask:
+A caller dials a number and talks, or presses keys. Four things work:
 
-- **Mandi price.** "Meerut mein gehun ka bhaav" returns the price range and the modal price per quintal, **the date of the
+- **Mandi price.** "Meerut mein gehun ka bhaav" returns the price range and the modal price per quintal, the **date of the
   data and its source**.
-- **City AQI.** "Delhi ka AQI" returns the number, the CPCB category and plain-Hindi health advice, again with date and source.
-- **Callback booking.** Press 3, choose morning / afternoon / evening by voice or key. The request is recorded and appears
-  on the dashboard; the agent states plainly that no outbound call is placed yet.
-- **Caller memory.** Call again from the same number: "Last time you asked about Delhi's AQI. Press 1 to hear it again."
-- **SMS summary.** After an answer or booking, a short Hinglish text repeats it with the data date, so numbers do not have to
-  be held in memory. Sending never delays the call.
-- **Dashboard.** Calls, bookings, outcomes, sample-versus-live answer counts and server-side processing time per turn, behind a
-  login, with phone numbers masked.
+- **City AQI.** "Delhi ka AQI" returns the number, the CPCB category and a line of plain-Hindi advice, again with date and
+  source.
+- **Callback booking.** Press 3, then pick morning, afternoon or evening by voice or key. The request is recorded and shows
+  on the dashboard. Nobody phones back yet, and the agent tells the caller exactly that.
+- **Caller memory.** Ring again from the same number and the greeting becomes: last time you asked about Delhi's AQI, press 1
+  to hear it again.
 
-It speaks Hinglish in Roman script (any text-to-speech voice can read it), can switch to Hindi in Devanagari or English per
-call, and understands both Roman and Devanagari speech-recognition output (गेहूं, प्याज, मेरठ, लखनऊ, ...).
+After an answer or a booking, a short Hinglish SMS repeats it with the data date, so nobody has to hold a number in their
+head. The dashboard shows calls, bookings, outcomes and how many answers came from sample versus live data, with phone
+numbers masked. It speaks Hinglish in Roman script by default, and can switch to Hindi in Devanagari or English per call.
 
 ### Demo-data transparency
 
-The prices and AQI values in the demo are **made-up SAMPLE data with a fixed date**. Every spoken sample answer, SMS and
-dashboard row says SAMPLE. The production design reads BharatData government open data; a `live` mode that queries it (and
-falls back to clearly announced SAMPLE data on any failure) is written and tested against stubbed responses, and connecting
-it to the live service is the next milestone. If nothing matches, the agent says it could not find an answer rather than guess.
+The prices and AQI values in the demo are **made-up SAMPLE data with a fixed date** (1 December 2026). Every spoken sample
+answer begins "yeh SAMPLE data hai, sirf demo ke liye", and the SMS and the dashboard carry the same label. The design reads
+BharatData government open data. A `live` mode that does that, and falls back to clearly announced SAMPLE data on any
+failure, is written and tested against stubbed responses; it has never been run against the real service. If nothing matches
+a question, the agent says it could not find an answer. It never invents a figure.
 
-## How it works with Twilio
+**Where it stands today:** as of 30 Dec 2026 the server is deployed on Render's free tier in SAMPLE mode (https://bharat-voice-sahayak.onrender.com), but no phone number is connected, so no real call or SMS has happened and nobody has used it yet. The free instance sleeps when idle.
+The landing page and a simulated call (recorded from the real server's replies) are live on GitHub Pages. We will connect a
+number for judging and say so on the landing page and in the Links below.
 
-- **Programmable Voice with TwiML webhooks.** Twilio sends each incoming call to `POST /voice`; the server answers with TwiML.
-- **`<Gather input="speech dtmf">`** takes speech *or* keypad input on every turn, so a mis-heard word never traps a caller.
-  `language="hi-IN"`, `speechTimeout="auto"`, a `hints` list with the crop/city/slot vocabulary in Roman and Devanagari, and
-  `bargeIn` so people can interrupt a long answer.
-- **`<Say>`** speaks replies; `<Redirect>` handles silence (retry, then a polite goodbye).
-- **Caller ID (`From`)** is what makes memory and callbacks possible.
-- **Programmable SMS (REST API)** sends the summary, called with plain `fetch` (no SDK), only when credentials are present.
-- **Request-signature validation** (`X-Twilio-Signature`, HMAC-SHA1, timing-safe) protects every voice webhook.
-- Classic TwiML rather than Conversation Relay: it is simple, cheap and robust on poor lines, and works on any account tier.
+## How we built it
 
-## How it is built
-
-Zero npm dependencies: Node.js 18+ built-ins only (`node:http`, `fetch`, `node:fs`, `node:test`).
+Zero npm dependencies: Node.js 18+ built-ins only (`node:http`, `fetch`, `node:crypto`, `node:test`).
 
 ```
 Caller -> Twilio -> webhook server -> conversation (pure state machine) -> data layer -> BharatData | SAMPLE
@@ -61,16 +70,30 @@ Caller -> Twilio -> webhook server -> conversation (pure state machine) -> data 
                           +--> store (JSON file)   +--> SMS (Twilio REST)   +--> /dashboard, /api/stats
 ```
 
-- **Stateless calls.** Conversation state travels in each webhook's action-URL query string, so any instance can serve any turn.
-- **Pure conversation core.** State and what the caller said in; reply, next state and an event out. Exhaustively testable without a phone.
-- **Side effects are fenced off.** Persistence and SMS happen after the TwiML is built and every failure there is swallowed so
-  the call continues. A test uses an SMS sender that never answers to prove the reply does not wait for it.
-- **Data honesty by construction.** Results carry `isSample`; spoken text, SMS and dashboard all key off it. "Not found"
-  answers contain no numbers.
-- **Hardened edge.** Per-IP rate limits, a 64 KB body cap, signature validation, a login on the dashboard, a strict CSP.
-- **Tested.** An automated suite (see the README for the current count) covers flows, Devanagari parsing, the store
-  (including corrupt and unwritable files), SMS against a mocked `fetch`, every endpoint, XSS-safety of the dashboard, and
-  end-to-end runs of the real server process.
+- **A state machine over stateless webhooks.** Twilio sends a fresh HTTP request for every turn. The conversation state
+  (`step`, `intent`, `crop`, `city`, `retries`, and `lang` once a caller picks one) travels in each action URL's query
+  string, so any server instance can serve any turn and the store is not needed during a call. The server treats that query
+  string as hostile and whitelists every field before use (`sanitizeState` in `src/conversation.js`).
+- **A pure core.** `handleTurn` takes the state and what the caller said or pressed, and returns the reply, the next state
+  and an event. No I/O happens inside it, so a whole conversation can be tested without a phone.
+- **Side effects after the reply.** Logging, caller memory, booking and SMS run after the TwiML is built, and every failure
+  there is swallowed so the call continues. A test uses an SMS sender that never answers to prove the reply does not wait.
+- **The edge.** Per-IP rate limits, a 64 KB body cap, Twilio request-signature validation, a login on the dashboard and a
+  strict content-security policy on every page the server serves.
+
+## How it works with Twilio
+
+- **Programmable Voice, TwiML webhooks.** Twilio posts each incoming call to `POST /voice`; the server answers with TwiML.
+- **`<Gather input="speech dtmf">`** takes speech or keypad on every turn, so a misheard word never traps a caller. It sets
+  `language="hi-IN"`, `speechTimeout="auto"`, a `hints` list of crop, city and slot words in Roman and Devanagari, and
+  `bargeIn` so people can cut off a long answer.
+- **`<Say>`** speaks the reply, and `<Redirect>` handles silence: retry, then a polite goodbye after two failures.
+- **Caller ID (`From`)** is the memory key.
+- **Programmable SMS** goes out through the REST API with plain `fetch`, no SDK, and only when credentials are present and
+  signature validation is on.
+- **Request-signature validation** (`X-Twilio-Signature`, HMAC-SHA1, timing-safe compare) guards every voice webhook.
+- We used classic TwiML rather than Conversation Relay: it is simple and cheap, it holds up on poor lines, and it works on any
+  account tier.
 
 ## Try it in a minute
 
@@ -80,38 +103,62 @@ npm test        # the full suite
 npm start       # then open /dashboard
 ```
 
-The landing page has an interactive simulated call whose lines are recorded from the real server and checked by a test.
+`npm run judge` needs only Node.js 18+ and prints what the caller would hear, with twelve checks on the output. The landing
+page has an interactive simulated call whose lines are recorded from the real server; a test fails if they drift.
 
 ## Challenges
 
-- **Understanding Hinglish speech.** Callers mix Hindi and English, and recognition may return Roman or Devanagari text with
-  spelling variants. Synonym maps for crops and cities, Devanagari spelling-variant folding and vocabulary hints handle it.
-  Recognition accuracy on real calls is the first thing to measure on the live line.
-- **No trustworthy data means no answer.** The rule we kept: never invent a price or AQI; label anything that is demo data;
-  say "not found" otherwise.
-- **Voice UX.** Long numeric answers are hard to follow by ear, so replies are short, give the date and source, then offer
-  the next step, and an SMS carries the numbers.
-- **Privacy.** Remembering callers means storing phone numbers. Only the minimum is stored (no transcripts, no message
-  bodies, no secrets); numbers are masked on the dashboard and in logs; consent, retention and encryption at rest are
-  documented as the next deployment concerns.
+- **Hinglish is not one spelling.** Speech recognition may hand back "gehun", "गेहूं", "गेहूँ" or "wheat" for the same word.
+  We fold nukta and chandrabindu, strip zero-width characters, keep synonym lists for six crops and twelve cities, and
+  match on whole words so that "no" cannot hide inside another word. We also learned to let crop names outrank generic words:
+  "gehun" on its own is a mandi question. The order the intents are checked in is part of the design.
+- **Language switching must not derail a booking.** Saying "English" is allowed only at the menu. Inside slot-filling it is
+  just an unrecognised word, so nobody loses their place.
+- **Date and source on every figure, and no figure when there is none.** Every price and AQI result carries a date and a
+  source, and the reply speaks both. The "not found" reply is built from a template with no number slots at all, so a figure
+  cannot slip in. Sample data is announced before the figure, not after it.
+- **Signature validation can break your own calls.** The signature is computed over the exact URL Twilio requested, so
+  `PUBLIC_BASE_URL` must match the Twilio console character for character, or every call is rejected. We verified the code
+  against the worked example in Twilio's documentation and against requests we signed ourselves. It has not yet met a
+  request that Twilio sent, and the first-call checklist treats that as the first thing to confirm.
+- **A hole we found in our own work.** With SMS credentials set and no `PUBLIC_BASE_URL`, a forged `From` could make the
+  server text any number. SMS now stays a dry run unless signature validation is on (`src/sms.js`, `SECURITY.md`).
+- **Free hosting sleeps.** A cold start can outlast Twilio's webhook timeout. We wrote that into the deploy notes instead of
+  hiding it: wake the service before any call.
 
 ## Accomplishments
 
-- A complete call loop (ask, answer, remember, summarise, book) with nothing to install.
-- Tests that keep the "never invent data / always label SAMPLE" rule honest across voice, SMS and dashboard.
-- Graceful degradation: live data fails -> labelled sample data; disk fails -> memory; SMS fails -> the call is unaffected.
-- A one-command reviewer check (`npm run judge`) and a landing page whose demo cannot drift from the code.
+- A complete call loop with nothing to install: ask, answer with date and source, remember, text a summary, book.
+- Tests that hold the "never invent data, always label SAMPLE" rule across voice, SMS and dashboard, plus end-to-end runs of
+  the real server process. 294 tests at the time of writing; the README carries the current count.
+- Graceful degradation, each case tested: live data fails, so labelled sample data; the disk fails, so memory; SMS fails, so
+  the caller never knows.
+- A reviewer check (`npm run judge`) and a landing page whose demo cannot drift from the code.
+
+## What we learned
+
+- Writing the conversation as a pure function was forced on us by stateless webhooks, and it paid for itself: most of the
+  product's behaviour is testable in milliseconds with no telephony.
+- On a phone, the keypad is the dependable interface. Speech recognition is a convenience on top, and we made every
+  question answerable by digits.
+- A spoken answer with no date is not trustworthy, so the date and source are part of the reply, not a footnote.
+- Say what is demo data before saying the number. After the number it is too late.
+- Our Hindi and Hinglish lines have not yet had a native-speaker review. `docs/HINDI-REVIEW.md` lists every spoken line,
+  with the ones we suspect sound stiff or ambiguous marked, so a native reviewer can go through them before real callers do.
 
 ## What's next
 
-- **Public phone line:** deploy, connect a Twilio number, run real test calls, measure recognition accuracy, tune hints and voice.
-- **Live open data:** run `live` mode against BharatData.
-- **Real callbacks:** a follow-up process behind the booking feature.
-- **Reach:** more crops, mandis and cities; district/state fallbacks; Marathi and Punjabi.
+- **A public phone line.** Deploy the server, connect a Twilio number, make a real call, and confirm request signatures,
+  speech recognition and the Hindi voice on it. Then measure recognition and tune the hints.
+- **Live open data.** Run the `live` mode against BharatData.
+- **Real callbacks.** A follow-up process behind the booking feature.
+- **Reach.** More crops, mandis and cities, district and state fallbacks, Marathi and Punjabi.
 
 ## Built with
 
-Twilio Programmable Voice (TwiML `<Gather>`, `<Say>`), Twilio Programmable SMS, Node.js, BharatData open data, Docker, Render.
+Twilio Programmable Voice (TwiML `<Gather>`, `<Say>`, `<Redirect>`), Twilio Programmable SMS (REST), Node.js, GitHub Pages
+for the landing page. BharatData open data is the live data source; that mode is written but has not been run. A Dockerfile
+and `render.yaml` for Render are written; the server is deployed on Render's free tier in SAMPLE mode (30 Dec 2026), with no number connected.
 
 ## Links
 

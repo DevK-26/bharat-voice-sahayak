@@ -1,10 +1,24 @@
 # Render Blueprint: one free web service built from the Dockerfile.
-# Values are NOT stored here. Every variable below is "sync: false", so Render asks for it in the
-# dashboard when the blueprint is first applied. Never commit real values.
+# Values are NOT stored here. Every variable below is "sync: false", so Render asks for it in the dashboard when the
+# blueprint is first applied. Never commit real values. (Untested: this file has not been applied to a real account.
+# If Render insists on a value for an optional variable, leave the variable out and add it later in the service's
+# Environment tab instead.)
 #
-# Free-plan caveats: the service sleeps after a period of inactivity (the first request after a sleep is
-# slow, and Twilio gives up on a webhook after a few seconds), and its disk is ephemeral
-# (data/store.json resets on every restart or deploy). Wake it before a demo.
+# MUST SET for a safe public demo (src/config.js shows what each one does when missing):
+#   PUBLIC_BASE_URL     the service's exact public https URL. Unset, the TwiML action URLs point at localhost:3000 (calls
+#                       dead-end) and signature validation stays off.
+#   TWILIO_AUTH_TOKEN   turns on Twilio signature validation, but ONLY together with PUBLIC_BASE_URL. Set it AFTER
+#                       PUBLIC_BASE_URL (docs/OPERATIONS.md, section 1).
+#   DASHBOARD_USER + DASHBOARD_PASSWORD   set BOTH. With neither, /dashboard, /api/stats and the CSV are open to anyone;
+#                       with only one, they answer 503.
+#   TRUST_PROXY=1       one proxy hop on Render, so rate limits and logs see the visitor, not Render's proxy.
+#   DATA_MODE=sample    explicit, so a stray value cannot switch to live. "sample" is also the code default.
+# Everything else has a safe default, shown in each comment below.
+# Not listed on purpose: PORT (Render provides it) and the unsafe local-testing switch that lets SMS run without signature validation (see .env.example; never set it here).
+#
+# Free-plan caveats: the service sleeps after a period of inactivity. The first request after a sleep can take tens of
+# seconds, and Twilio's webhook timeout is short (15 seconds by default), so the first call after a sleep can fail: open
+# /health a minute before any demo or test call. The disk is ephemeral (data/store.json resets on every restart or deploy).
 services:
   - type: web
     name: bharat-voice-sahayak
@@ -13,45 +27,45 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
-      - key: PUBLIC_BASE_URL       # the service's public https URL, e.g. https://<name>.onrender.com
+      - key: PUBLIC_BASE_URL       # MUST SET. The service's public https URL, e.g. https://<name>.onrender.com, character for character the URL in the Twilio console
         sync: false
-      - key: DATA_MODE             # sample (default) or live
+      - key: DATA_MODE             # MUST SET to sample for the demo. sample (default) or live
         sync: false
-      - key: BHARATDATA_BASE_URL   # live mode only
+      - key: BHARATDATA_BASE_URL   # live mode only. Default http://127.0.0.1:8000
         sync: false
       - key: BHARATDATA_API_KEY    # live mode only, optional
         sync: false
-      - key: BHARATDATA_TIMEOUT_MS
+      - key: BHARATDATA_TIMEOUT_MS  # live mode only. Default 4000 (milliseconds)
         sync: false
       - key: TWILIO_ACCOUNT_SID    # SMS summary: all three TWILIO_* values AND PUBLIC_BASE_URL (signature validation) are needed, else SMS stays a dry run
         sync: false
-      - key: TWILIO_AUTH_TOKEN
+      - key: TWILIO_AUTH_TOKEN      # MUST SET, after PUBLIC_BASE_URL. Secret. Also the key for signature validation
         sync: false
-      - key: TWILIO_FROM_NUMBER
+      - key: TWILIO_FROM_NUMBER     # SMS only: a Twilio number that can send texts
         sync: false
-      - key: TWILIO_LANGUAGE
+      - key: TWILIO_LANGUAGE        # speech locale for Hinglish/Hindi. Default hi-IN (English calls always use en-IN)
         sync: false
-      - key: TWILIO_VOICE
+      - key: TWILIO_VOICE           # optional <Say voice>. Default unset: Twilio's default voice. Pick a Hindi-capable voice and listen on the first call
         sync: false
-      - key: STORE_PATH            # leave unset to use /app/data/store.json from the Dockerfile
+      - key: STORE_PATH            # leave unset: the Dockerfile sets /app/data/store.json (the code's own default is ./data/store.json)
         sync: false
       - key: DEFAULT_LANG          # hinglish (default) | hindi | english
         sync: false
-      - key: DASHBOARD_USER        # set BOTH dashboard variables, or the dashboard is open
+      - key: DASHBOARD_USER        # MUST SET, together with DASHBOARD_PASSWORD (both, or the dashboard is open / answers 503)
         sync: false
-      - key: DASHBOARD_PASSWORD
+      - key: DASHBOARD_PASSWORD     # MUST SET. Secret
         sync: false
-      - key: RATE_LIMIT            # on (default) | off
+      - key: RATE_LIMIT            # on (default) | off. Leave on
         sync: false
-      - key: RATE_LIMIT_WEBHOOK_BURST
+      - key: RATE_LIMIT_WEBHOOK_BURST      # Default 120 requests
         sync: false
-      - key: RATE_LIMIT_WEBHOOK_PER_SEC
+      - key: RATE_LIMIT_WEBHOOK_PER_SEC    # Default 30 per second per client address
         sync: false
-      - key: RATE_LIMIT_API_BURST
+      - key: RATE_LIMIT_API_BURST          # Default 60 (dashboard and API)
         sync: false
-      - key: RATE_LIMIT_API_PER_SEC
+      - key: RATE_LIMIT_API_PER_SEC        # Default 2 per second per client address
         sync: false
-      - key: TRUST_PROXY           # 1 on Render (one proxy hop), so rate limits are per visitor. Verify after deploy.
+      - key: TRUST_PROXY           # MUST SET to 1 on Render (one proxy hop; 0 to 5 accepted, default 0). Verify after deploy.
         sync: false
       - key: DATABASE_URL          # PLANNED Postgres adapter (stub, needs a driver): leave unset
         sync: false

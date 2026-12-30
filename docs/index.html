@@ -4,26 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Bharat Voice Sahayak: government data, spoken over a phone call</title>
-<meta name="description" content="Bharat Voice Sahayak is a Hindi/Hinglish voice agent for mandi prices, city AQI and callback booking. Every answer speaks its date and source, and it never invents a number. Demo answers use clearly labelled SAMPLE data.">
+<title>Bharat Voice Sahayak: mandi prices and city AQI by phone call, in Hindi and Hinglish</title>
+<meta name="description" content="Bharat Voice Sahayak answers mandi prices and city AQI on a phone call, in Hindi and Hinglish. Every answer speaks its date and source, and it never invents a number. Demo answers use clearly labelled SAMPLE data.">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0b5d4b">
-<!-- SEO. Everything below that needs the real public address is a TODO on purpose: a wrong canonical URL is worse than
-     none. After publishing (see docs/OPERATIONS.md, "Publish the landing page"):
-     1. uncomment the canonical link and og:url and put the real address in both;
-     2. fix the domain in docs/robots.txt and docs/sitemap.xml.
-     og:image is deliberately absent: there is no real screenshot to point at, and none will be invented. -->
-<!-- TODO: <link rel="canonical" href="https://[TODO-DOMAIN]/"> -->
-<!-- TODO: <meta property="og:url" content="https://[TODO-DOMAIN]/"> -->
+<meta name="theme-color" content="#1f5a33">
+<link rel="canonical" href="https://devk-26.github.io/bharat-voice-sahayak/">
+<meta property="og:url" content="https://devk-26.github.io/bharat-voice-sahayak/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bharat Voice Sahayak">
 <meta property="og:locale" content="en_IN">
-<meta property="og:title" content="Bharat Voice Sahayak: government data, spoken over a phone call">
-<meta property="og:description" content="Mandi prices and city AQI in Hindi/Hinglish, with the date and source spoken on every answer. Demo answers use clearly labelled SAMPLE data.">
+<meta property="og:title" content="Bharat Voice Sahayak: mandi prices and city AQI by phone call">
+<meta property="og:description" content="Mandi prices and city AQI in Hindi and Hinglish, with the date and source spoken on every answer. Demo answers use clearly labelled SAMPLE data.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Bharat Voice Sahayak: government data, spoken over a phone call">
-<meta name="twitter:description" content="Mandi prices and city AQI in Hindi/Hinglish, with the date and source spoken on every answer. Demo answers use clearly labelled SAMPLE data.">
-<!-- Structured data. Status is stated as it is: a complete webhook agent whose public phone line is not live yet.
+<meta name="twitter:title" content="Bharat Voice Sahayak: mandi prices and city AQI by phone call">
+<meta name="twitter:description" content="Mandi prices and city AQI in Hindi and Hinglish, with the date and source spoken on every answer. Demo answers use clearly labelled SAMPLE data.">
+<!-- No og:image on purpose: there is no real screenshot or artwork to point at, and none is invented.
+     Structured data states the status as it is: a complete webhook agent whose public phone line is not live yet.
      No rating, review, user count, price, download link or author is claimed, because none applies. -->
 <script type="application/ld+json">
 {
@@ -39,207 +35,199 @@
   "license": "https://opensource.org/license/mit"
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5d4b'/%3E%3Cpath d='M8 16v0M12 12v8M16 8v16M20 12v8M24 16v0' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f5a33'/%3E%3Cpath d='M8 16v0M12 12v8M16 8v16M20 12v8M24 16v0' stroke='%23fffbf1' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /* ---------------------------------------------------------------------------------------------------------------
-   Design tokens. Type: modular scale ~1.25 with fluid clamp() steps. Space: 4px base (4 8 12 16 24 32 48 64 96).
-   Colour: warm paper + deep green (fields, "go") + saffron signal; every text/background pair is checked for
-   WCAG 2.2 AA contrast by test/landing.test.js (it reads the custom properties below).
+   Tokens. Colour comes from the subject: wheat paper, earth ink, field green for actions, chilli red reserved for
+   SAMPLE stamps and the focus ring. Every text/background pair is checked for WCAG 2.2 AA contrast by
+   test/landing.test.js, which reads the custom properties below (keep the "\n}" that closes each token block).
+   Type: ~1.25 modular scale, serif system stack for display, system sans for body. Space: 4px base.
    --------------------------------------------------------------------------------------------------------------- */
 :root{
   color-scheme:light dark;
-  --bg:#faf8f3;--bg2:#f2efe6;--card:#ffffff;--ink:#14181f;--muted:#505b6a;--line:#e0dccf;--line2:#cfc9b8;
-  --brand:#0b5d4b;--brand-ink:#ffffff;--brand-soft:#e3f1ec;
-  --signal:#a34a00;--signal-soft:#fff0dc;
-  --sample-bg:#fff1cf;--sample-ink:#6b4700;--sample-line:#e8cf8a;
-  --bubble-agent:#eef2f0;--bubble-caller:#0b5d4b;--bubble-caller-ink:#ffffff;
-  --code-bg:#10161d;--code-ink:#e6edf3;--code-muted:#9db0c2;--code-ok:#6fe3b4;
-  --shadow:0 1px 2px rgba(20,24,31,.06),0 12px 32px rgba(20,24,31,.08);
-  --r1:8px;--r2:14px;--r3:24px;
+  --bg:#f7f1e3;--bg2:#eee5cf;--card:#fffbf1;--ink:#1d1912;--muted:#51473a;--line:#d8ccb0;--line2:#b9a97f;
+  --brand:#1f5a33;--brand-ink:#fffbf1;--brand-soft:#e1ead3;
+  --signal:#9b3412;--signal-soft:#fbe6d8;
+  --sample-bg:#fbe1d3;--sample-ink:#7a2a0e;--sample-line:#cf8466;
+  --bubble-agent:#efe6d0;--bubble-caller:#1f5a33;--bubble-caller-ink:#fffbf1;
+  --code-bg:#17140e;--code-ink:#efe8d6;--code-muted:#a99f88;--code-ok:#8fd694;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif","Noto Serif Devanagari",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r1:4px;--r2:6px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;
-  --t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:clamp(1.25rem,1.1rem + .6vw,1.5rem);
-  --t-xl:clamp(1.6rem,1.2rem + 1.4vw,2.25rem);--t-2xl:clamp(1.8rem,1.2rem + 1.9vw,2.75rem);--t-3xl:clamp(2.25rem,1.2rem + 3.3vw,3.7rem);
+  --t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:clamp(1.2rem,1.1rem + .5vw,1.4rem);
+  --t-xl:clamp(1.5rem,1.2rem + 1.2vw,2rem);--t-2xl:clamp(1.75rem,1.2rem + 1.9vw,2.6rem);--t-3xl:clamp(2.1rem,1.2rem + 3.4vw,3.6rem);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0a0e13;--bg2:#10161d;--card:#141b23;--ink:#e9eef3;--muted:#9fadbb;--line:#233040;--line2:#33445a;
-    --brand:#5fd6aa;--brand-ink:#04241a;--brand-soft:#0f2a24;
-    --signal:#f5a54a;--signal-soft:#2a1d0c;
-    --sample-bg:#3a2f0f;--sample-ink:#f1d98a;--sample-line:#5b4a18;
-    --bubble-agent:#1b242d;--bubble-caller:#1f7a62;--bubble-caller-ink:#ffffff;
-    --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 32px rgba(0,0,0,.4);
+    --bg:#12100b;--bg2:#1a170f;--card:#1f1b12;--ink:#f0e8d4;--muted:#bdb196;--line:#322c1d;--line2:#4b4230;
+    --brand:#8fd694;--brand-ink:#0d2412;--brand-soft:#17291a;
+    --signal:#f0a07a;--signal-soft:#2c1a10;
+    --sample-bg:#3b1d10;--sample-ink:#f6c3a9;--sample-line:#7c4528;
+    --bubble-agent:#221e14;--bubble-caller:#2c7a45;--bubble-caller-ink:#ffffff;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0a0e13;--bg2:#10161d;--card:#141b23;--ink:#e9eef3;--muted:#9fadbb;--line:#233040;--line2:#33445a;
-  --brand:#5fd6aa;--brand-ink:#04241a;--brand-soft:#0f2a24;
-  --signal:#f5a54a;--signal-soft:#2a1d0c;
-  --sample-bg:#3a2f0f;--sample-ink:#f1d98a;--sample-line:#5b4a18;
-  --bubble-agent:#1b242d;--bubble-caller:#1f7a62;--bubble-caller-ink:#ffffff;
-  --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 32px rgba(0,0,0,.4);
+  --bg:#12100b;--bg2:#1a170f;--card:#1f1b12;--ink:#f0e8d4;--muted:#bdb196;--line:#322c1d;--line2:#4b4230;
+  --brand:#8fd694;--brand-ink:#0d2412;--brand-soft:#17291a;
+  --signal:#f0a07a;--signal-soft:#2c1a10;
+  --sample-bg:#3b1d10;--sample-ink:#f6c3a9;--sample-line:#7c4528;
+  --bubble-agent:#221e14;--bubble-caller:#2c7a45;--bubble-caller-ink:#ffffff;
 }
 :root[data-theme="light"]{color-scheme:light}
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-base)/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 a{color:var(--brand);text-underline-offset:3px}
 a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:6px}
-img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
+svg{max-width:100%}
 .wrap{max-width:1120px;margin:0 auto;padding:0 var(--s5)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--brand);color:var(--brand-ink);padding:var(--s2) var(--s3);border-radius:var(--r1);z-index:50;font-weight:600}
 .skip:focus{left:8px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-/* header */
-header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;gap:var(--s4);min-height:60px}
-.brand{display:inline-flex;align-items:center;gap:var(--s2);font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink);white-space:nowrap}
-.brand .mark{width:28px;height:28px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center}
-nav.links{display:flex;gap:2px;margin-left:var(--s4);flex:1}
+/* header: solid, static */
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:var(--s4);min-height:56px}
+.brand{display:inline-flex;align-items:center;gap:var(--s2);font-family:var(--serif);font-size:1.1rem;font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand svg{color:var(--brand)}
+nav.links{display:flex;gap:2px;margin-left:var(--s5);flex:1}
 nav.links a{color:var(--muted);text-decoration:none;padding:var(--s2) var(--s3);border-radius:var(--r1);font-size:var(--t-sm);font-weight:500;white-space:nowrap}
-nav.links a:hover{background:var(--bg2);color:var(--ink)}
+nav.links a:hover{color:var(--ink);background:var(--bg2)}
 .hdr-actions{margin-left:auto;display:flex;align-items:center;gap:var(--s2)}
-.theme{white-space:nowrap;background:transparent;color:var(--ink);border:1px solid var(--line2);border-radius:999px;min-height:36px;padding:0 var(--s3);font:inherit;font-size:var(--t-sm);cursor:pointer}
+.theme{white-space:nowrap;background:transparent;color:var(--ink);border:1px solid var(--line2);border-radius:var(--r1);min-height:36px;padding:0 var(--s3);font:inherit;font-size:var(--t-sm);cursor:pointer}
 .theme:hover{border-color:var(--brand)}
 
 /* type */
-h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
-h1{font-size:var(--t-3xl);line-height:1.04;letter-spacing:-.035em}
-h2{font-size:var(--t-2xl);line-height:1.12;letter-spacing:-.03em;max-width:26ch}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:650;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:var(--t-3xl);line-height:1.06;letter-spacing:-.03em;max-width:17ch}
+h2{font-size:var(--t-2xl);line-height:1.12;max-width:24ch}
 h3{font-size:var(--t-md);line-height:1.3;letter-spacing:-.01em}
 p{margin:0 0 var(--s3)}
-.lead{font-size:var(--t-lg);line-height:1.5;color:var(--muted);max-width:56ch}
-.eyebrow{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
-.eyebrow::before{content:"";width:20px;height:2px;background:var(--signal);border-radius:2px}
-.cap{font-size:var(--t-sm);color:var(--muted)}
-code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
-:not(pre)>code{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lead{font-size:var(--t-lg);line-height:1.55;color:var(--muted);max-width:60ch}
+.cap{font-size:var(--t-sm);color:var(--muted);max-width:68ch}
+code,.mono{font-family:var(--mono);font-size:.9em}
+:not(pre)>code{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r1);padding:1px 6px}
+.num{font-variant-numeric:tabular-nums}
+.hi{font-family:system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif}
+
+/* stamp: the one loud thing on the page */
+.tag{display:inline-block;background:var(--sample-bg);color:var(--sample-ink);border:1.5px solid var(--sample-line);border-radius:3px;padding:0 6px;font:800 .68rem/1.5 var(--mono);letter-spacing:.08em;margin-left:6px;vertical-align:1px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s5);border-radius:var(--r2);border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn.sm{white-space:nowrap;min-height:36px;padding:0 var(--s4);font-size:var(--t-sm)}
+.cta{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.chip,.theme{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+}
+
+/* section frame: a ledger rule, a small index label, then the content */
 section{padding:var(--s9) 0}
-section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+section.paper{background:var(--bg2);border-block:1px solid var(--line)}
+.sec{display:grid;grid-template-columns:168px minmax(0,1fr);gap:var(--s7);border-top:2px solid var(--ink);padding-top:var(--s5)}
+.idx{font:700 .78rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .sec-head{margin-bottom:var(--s7)}
 .sec-head .lead{margin-top:var(--s4)}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:0 var(--s5);border-radius:12px;border:1px solid transparent;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:650;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
-.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(11,93,75,.28)}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
-.btn.ghost:hover{border-color:var(--brand);box-shadow:none}
-.btn.sm{white-space:nowrap;min-height:36px;padding:0 var(--s4);font-size:var(--t-sm);border-radius:999px}
-.cta{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)}
-
 /* hero */
-.hero{position:relative;padding:var(--s8) 0 var(--s9);overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:70%;height:90%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 16%,transparent),transparent 70%);pointer-events:none}
-.hero::after{content:"";position:absolute;inset:auto auto -30% -15%;width:55%;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--signal) 12%,transparent),transparent 70%);pointer-events:none}
-.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:var(--s8);align-items:center}
-.hero h1 em{font-style:normal;color:var(--brand)}
-.hero .lead{margin-top:var(--s5)}
-.facts{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin:var(--s6) 0 0;padding:0;list-style:none}
-.facts li{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);color:var(--muted)}
-.facts svg{flex:none;color:var(--brand)}
-.transparency{margin-top:var(--s5);display:inline-flex;gap:var(--s2);align-items:center;flex-wrap:wrap;font-size:var(--t-sm);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:var(--s2) var(--s4);background:var(--card)}
+.hero{padding:var(--s8) 0 var(--s9)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:var(--s8);align-items:start}
+.hero .hi-line{font-size:var(--t-lg);margin:var(--s5) 0 0;color:var(--brand);font-weight:600}
+.hero .lead{margin-top:var(--s4)}
+.hi-lead{margin:var(--s4) 0 0;padding-left:var(--s4);border-left:2px solid var(--line2);max-width:60ch;color:var(--ink)}
+.status-line{margin-top:var(--s6);border-left:4px solid var(--signal);padding:var(--s1) 0 var(--s1) var(--s4);font-size:var(--t-sm);color:var(--muted);max-width:60ch}
+.status-line b{color:var(--ink)}
+.fineprint{margin-top:var(--s4);font-size:var(--t-sm);color:var(--muted)}
 
-/* phone */
-.phone{position:relative;width:100%;max-width:380px;margin-inline:auto;background:var(--card);border:1px solid var(--line2);border-radius:36px;padding:var(--s4);box-shadow:var(--shadow)}
-.phone-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) var(--s2) var(--s3);border-bottom:1px solid var(--line)}
-.who-line{display:flex;align-items:center;gap:var(--s3);min-width:0}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex:none}
-.who-line b{display:block;font-size:var(--t-sm);line-height:1.2}
-.who-line div span{display:block;font-size:.75rem;color:var(--muted);line-height:1.2}
-.wave{display:flex;align-items:center;gap:3px;height:20px}
-.wave i{display:block;width:3px;height:6px;border-radius:2px;background:var(--brand)}
-@media (prefers-reduced-motion:no-preference){
-  .wave i{animation:wave 1.1s ease-in-out infinite}
-  .wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
-  @keyframes wave{0%,100%{height:5px}50%{height:18px}}
-}
-.phone-body{min-height:340px;padding:var(--s4) var(--s1) var(--s2);display:flex;flex-direction:column;gap:var(--s3)}
-.b{max-width:90%;padding:var(--s3) var(--s4);border-radius:18px;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
-.b.agent{background:var(--bubble-agent);border-bottom-left-radius:6px;align-self:flex-start}
-.b.caller{background:var(--bubble-caller);color:var(--bubble-caller-ink);border-bottom-right-radius:6px;align-self:flex-end}
-.b .meta{display:block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:2px}
-.tag{display:inline-block;background:var(--sample-bg);color:var(--sample-ink);border:1px solid var(--sample-line);border-radius:999px;padding:0 8px;font-size:.68rem;font-weight:800;letter-spacing:.04em;margin-left:6px;vertical-align:1px}
-.receipt{align-self:stretch;border:1px solid var(--line2);border-radius:14px;background:var(--card);padding:var(--s3) var(--s4);font-size:.82rem}
+/* transcript: speaker-labelled rows, no bubbles */
+.log{background:var(--card);border:1px solid var(--line2);border-radius:var(--r2)}
+.log-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);font:700 .74rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.log-body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s4);min-height:468px}
+.b{font-size:.92rem;line-height:1.55;overflow-wrap:anywhere}
+.b .meta{display:block;font:700 .7rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.b.caller > span:last-child{display:inline-block;background:var(--bubble-caller);color:var(--bubble-caller-ink);border-radius:var(--r1);padding:3px 10px;font-weight:600}
+.b.agent{background:var(--bubble-agent);border-left:3px solid var(--brand);border-radius:0 var(--r1) var(--r1) 0;padding:var(--s3) var(--s4)}
+.receipt{border:1px dashed var(--line2);border-radius:var(--r1);padding:var(--s2) var(--s4);font-size:.82rem}
 .receipt dl{display:grid;grid-template-columns:auto 1fr;gap:2px var(--s4);margin:0}
-.receipt dt{color:var(--muted)}.receipt dd{margin:0;font-weight:600;text-align:right}
+.receipt dt{color:var(--muted)}.receipt dd{margin:0;font-weight:650;text-align:right}
 
-/* reveal: a slide only, never opacity, so content is always visible (print, screenshots, link previews, slow JS) */
-.js .reveal{transform:translateY(12px);transition:transform .6s ease}
-.js .reveal.in{transform:none}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .reveal{transform:none}}
+/* who calls: a table, not cards */
+.who-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.who-table th,.who-table td{text-align:left;vertical-align:top;padding:var(--s4) var(--s4) var(--s4) 0;border-bottom:1px solid var(--line)}
+.who-table thead th{font:700 .74rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink);padding-top:0}
+.who-table tbody th{width:22%;font-family:var(--serif);font-size:var(--t-md);font-weight:650}
+.who-table tbody th span{display:block;font:400 .875rem/1.5 system-ui,sans-serif;color:var(--muted);margin-top:4px}
+.who-table td.says{width:24%;font-family:var(--mono);font-size:.88rem}
+.who-table td{color:var(--ink)}
+.who-table td b{font-variant-numeric:tabular-nums}
 
-/* cards + grids */
-.grid{display:grid;gap:var(--s5)}
-.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s5);box-shadow:var(--shadow)}
-.card p{color:var(--muted);margin:var(--s2) 0 0;font-size:.95rem}
-.ico{width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin-bottom:var(--s4)}
-.scenario{font-size:.95rem;color:var(--ink);border-left:3px solid var(--signal);padding-left:var(--s3);margin-top:var(--s4)}
-
-/* call flow */
-.flow{display:grid;grid-template-columns:1fr 32px 1fr 32px 1.35fr 32px 1fr;grid-template-rows:repeat(3,auto);gap:var(--s3) 0;align-items:stretch}
-.fnode{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);box-shadow:var(--shadow)}
-.fnode h3{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-base)}
-.fnode h3 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:.78rem;flex:none}
-.fnode p{margin:var(--s2) 0 0;font-size:.875rem;color:var(--muted)}
-.fnode.core{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--card))}
-.fnode.keys b{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-.farrow{display:grid;place-items:center;color:var(--line2)}
-.farrow svg{width:22px;height:22px;color:var(--muted)}
-.f-greet{grid-column:1;grid-row:1/4;align-self:center}
-.f-menu{grid-column:3;grid-row:1/4;align-self:center}
-.f-a1{grid-column:5;grid-row:1}.f-a2{grid-column:5;grid-row:2}.f-a3{grid-column:5;grid-row:3}
-.f-out{grid-column:7;grid-row:1/4;align-self:center}
-.fa-l{grid-column:2;grid-row:1/4}.fa-m{grid-column:4;grid-row:1/4}.fa-r{grid-column:6;grid-row:1/4}
-.flow-note{margin-top:var(--s5);display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6);font-size:.875rem;color:var(--muted)}
-.flow-note span{display:flex;gap:var(--s2);align-items:flex-start}
-.flow-note svg{flex:none;margin-top:3px;color:var(--signal)}
+/* the call */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s6);counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:var(--s4)}
+.steps>li::before{content:counter(s);width:32px;height:32px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font:700 .9rem var(--mono)}
+.steps h3{margin-bottom:var(--s2)}
+.said-line{margin:var(--s2) 0 0;padding:var(--s3) var(--s4);background:var(--bubble-agent);border-left:3px solid var(--brand);border-radius:0 var(--r1) var(--r1) 0;font-size:.92rem;max-width:68ch}
+.keys{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);margin:var(--s3) 0 0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:var(--s2);font-size:.92rem}
+.key{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border:1px solid var(--line2);border-bottom-width:3px;border-radius:var(--r2);background:var(--card);font:700 .95rem var(--mono)}
+.moments{margin:var(--s7) 0 0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.moments>div{display:grid;grid-template-columns:168px minmax(0,1fr);gap:var(--s5);padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+.moments dt{font:700 .78rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:var(--s3)}
+.moments dd{margin:0}
+.moments .said-line{margin-top:0}
+.moments .note{font-size:.875rem;color:var(--muted);margin:var(--s2) 0 0}
 
 /* demo */
-.demo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:var(--s7);align-items:start}
-.sim{background:var(--card);border:1px solid var(--line2);border-radius:var(--r3);box-shadow:var(--shadow);overflow:hidden}
+.demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--s7);align-items:start}
+.sim{background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden}
 .sim-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);font-size:.8125rem}
-.sim-head .badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--sample-bg);color:var(--sample-ink);border:1px solid var(--sample-line);border-radius:999px;padding:2px 10px}
+.sim-head .badge{display:inline-flex;align-items:center;font:800 .72rem/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;background:var(--sample-bg);color:var(--sample-ink);border:1.5px solid var(--sample-line);border-radius:3px;padding:2px 10px}
 .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}
 .status-dot.on{background:var(--brand)}
-.chat{height:440px;overflow-y:auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);scroll-behavior:smooth}
-.chat .b{font-size:.9rem;white-space:pre-wrap}
-.chat .b.sys{align-self:center;background:transparent;color:var(--muted);font-size:.78rem;text-align:center;padding:2px}
-.chat .b.sms{align-self:flex-start;background:var(--card);border:1px dashed var(--line2);font-size:.82rem;border-bottom-left-radius:6px}
+.chat{height:460px;overflow-y:auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s4)}
+.chat .b{white-space:pre-wrap}
+.chat .b.sys{background:transparent;border:0;color:var(--muted);font-size:.78rem;padding:0;text-align:center;border-radius:0}
+.chat .b.sms{border:1px dashed var(--line2);border-radius:var(--r1);padding:var(--s3) var(--s4);font-size:.84rem}
 .b .rest{display:block;margin-top:var(--s2);font-size:.78rem;color:var(--muted)}
-.b.caller .rest{color:inherit}
-.typing{align-self:flex-start;color:var(--muted);font-size:.8125rem;padding:2px var(--s3)}
+.typing{color:var(--muted);font-size:.8125rem}
 .opts{border-top:1px solid var(--line);padding:var(--s4);background:var(--bg2)}
 .opts .h{font-size:.8125rem;color:var(--muted);margin-bottom:var(--s3)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;background:var(--card);color:var(--ink);border:1px solid var(--brand);border-radius:999px;padding:0 var(--s4);font:inherit;font-size:.875rem;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;background:var(--card);color:var(--ink);border:1px solid var(--brand);border-radius:var(--r2);padding:0 var(--s4);font:inherit;font-size:.875rem;cursor:pointer}
 .chip:hover{background:var(--brand);color:var(--brand-ink)}
 .chip small{color:var(--muted);font-size:.75rem}.chip:hover small{color:inherit}
 .tools{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)}
 .tools button{min-height:40px;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r1);padding:0 var(--s4);font:inherit;font-size:.875rem;cursor:pointer}
 .tools button:hover{border-color:var(--brand)}
-.look{list-style:none;padding:0;margin:var(--s5) 0 0;display:grid;gap:var(--s4)}
-.look li{display:grid;grid-template-columns:28px 1fr;gap:var(--s3);color:var(--muted);font-size:.95rem}
+.look{list-style:none;padding:0;margin:var(--s4) 0 0;display:grid;gap:var(--s4);counter-reset:l}
+.look li{counter-increment:l;display:grid;grid-template-columns:24px 1fr;gap:var(--s3);color:var(--muted);font-size:.95rem}
+.look li::before{content:counter(l);font:700 .9rem var(--mono);color:var(--ink)}
 .look li b{color:var(--ink)}
-.look .k{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:.8rem}
 
-/* differentiators */
-.diff{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s5)}
-.diff .card{grid-column:span 2;display:flex;flex-direction:column}
-.diff .card.wide{grid-column:span 3}
-.sample-line{margin-top:auto;padding-top:var(--s4)}
-.mini{margin-top:var(--s4);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r1);padding:var(--s3) var(--s4);font-size:.85rem}
-.mini .row{display:flex;gap:var(--s3);justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
-.mini .row:last-child{border-bottom:0}
-.mini .row span:first-child{color:var(--muted)}
-.said{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
-.said span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.85rem}
+/* rules */
+.rules{list-style:none;margin:0;padding:0;counter-reset:r;border-top:1px solid var(--line)}
+.rules>li{counter-increment:r;display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--s4);padding:var(--s5) 0;border-bottom:1px solid var(--line)}
+.rules>li::before{content:counter(r,decimal-leading-zero);font:700 1rem var(--mono);color:var(--signal);padding-top:2px}
+.rules p{color:var(--muted);margin:var(--s2) 0 0;max-width:62ch}
+.rules .proof{font:.8rem/1.5 var(--mono);color:var(--ink);margin-top:var(--s3)}
+.rules .proof::before{content:"checked by  ";color:var(--muted)}
+.said{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.said span{border:1px solid var(--line2);border-radius:var(--r1);padding:2px 12px;font-size:.92rem;background:var(--card)}
+.edges{margin-top:var(--s7);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s7)}
+.edges h3{margin-bottom:var(--s2)}
+.edges p{color:var(--muted);font-size:.95rem}
 
 /* architecture */
-.arch{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s6);align-items:start}
-.diagram{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);overflow-x:auto;box-shadow:var(--shadow)}
+.arch{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:var(--s6);align-items:start}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);overflow-x:auto}
 .diagram svg{display:block;min-width:700px;width:100%;height:auto}
 .diagram text{font-family:inherit}
 .n-box{fill:var(--bg2);stroke:var(--line2);stroke-width:1.5}
@@ -253,80 +241,78 @@ section.alt{background:var(--bg2);border-block:1px solid var(--line)}
 .arrow{fill:var(--muted)}
 .lbl{fill:var(--muted);font-size:11px}
 .legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:.8125rem;color:var(--muted);margin-top:var(--s4)}
-.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line2)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line2)}
 .path{counter-reset:p;list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
-.path li{counter-increment:p;position:relative;padding-left:40px;font-size:.92rem;color:var(--muted)}
-.path li::before{content:counter(p);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.path li{counter-increment:p;position:relative;padding-left:36px;font-size:.92rem;color:var(--muted)}
+.path li::before{content:counter(p);position:absolute;left:0;top:0;width:26px;height:26px;border:2px solid var(--ink);color:var(--ink);border-radius:50%;display:grid;place-items:center;font:700 .78rem var(--mono)}
 .path li b{color:var(--ink);display:block}
 
-/* trust grid */
-.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5)}
-.trust div{border-top:2px solid var(--brand);padding-top:var(--s4)}
-.trust h3{font-size:var(--t-base)}
-.trust p{margin:var(--s2) 0 0;color:var(--muted);font-size:.92rem}
-
-/* judge quickstart */
+/* check yourself */
 .qs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--s7);align-items:start}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s5)}
-.steps li{display:grid;grid-template-columns:36px 1fr;gap:var(--s4)}
-.steps .n{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700}
-.steps p{margin:var(--s1) 0 0;color:var(--muted);font-size:.92rem}
-.term{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r2);box-shadow:var(--shadow);overflow:hidden;border:1px solid #1d2733}
-.term-bar{display:flex;align-items:center;justify-content:space-between;padding:var(--s2) var(--s4);border-bottom:1px solid #1d2733;font-size:.78rem;color:var(--code-muted)}
-.term pre{margin:0;padding:var(--s4);overflow-x:auto;font:.84rem/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.qsteps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s5);counter-reset:q}
+.qsteps li{counter-increment:q;display:grid;grid-template-columns:32px 1fr;gap:var(--s4)}
+.qsteps li::before{content:counter(q);width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font:700 .85rem var(--mono)}
+.qsteps p{margin:var(--s1) 0 0;color:var(--muted);font-size:.92rem}
+.term{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r2);overflow:hidden;border:1px solid #2c261a}
+.term-bar{display:flex;align-items:center;justify-content:space-between;padding:var(--s2) var(--s4);border-bottom:1px solid #2c261a;font-size:.78rem;color:var(--code-muted)}
+.term pre{margin:0;padding:var(--s4);overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.65 var(--mono)}
 .term .p{color:var(--code-muted)}.term .ok{color:var(--code-ok)}
-.copy{background:transparent;color:var(--code-ink);border:1px solid #33445a;border-radius:6px;min-height:28px;padding:0 var(--s3);font:inherit;font-size:.75rem;cursor:pointer}
+.copy{background:transparent;color:var(--code-ink);border:1px solid #4b4230;border-radius:var(--r1);min-height:28px;padding:0 var(--s3);font:inherit;font-size:.75rem;cursor:pointer}
 .copy:hover{border-color:var(--code-ok)}
 .term + .term{margin-top:var(--s4)}
 
 /* status */
-.status{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s5)}
-.state{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-bottom:var(--s3)}
+.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s7)}
+.state{display:inline-block;font:800 .72rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;border-radius:3px;padding:0 8px;margin-bottom:var(--s3)}
 .state.ok{background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand)}
 .state.next{background:var(--signal-soft);color:var(--signal);border:1px solid var(--signal)}
-.ticks{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
-.ticks li{display:grid;grid-template-columns:20px 1fr;gap:var(--s3);font-size:.95rem;color:var(--muted)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.ticks li{font-size:.95rem;color:var(--muted);padding-top:var(--s3);border-top:1px solid var(--line)}
 .ticks li b{color:var(--ink)}
-.ticks svg{margin-top:4px;color:var(--brand)}
-.next .ticks svg{color:var(--signal)}
 
 /* faq */
-.faq{display:grid;gap:var(--s3);max-width:820px}
-.faq details{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:0 var(--s5)}
+.faq{display:grid;max-width:760px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
 .faq summary{cursor:pointer;list-style:none;padding:var(--s4) 0;font-weight:650;display:flex;justify-content:space-between;gap:var(--s4);align-items:center}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--brand);flex:none}
+.faq summary::after{content:"+";font:400 1.4rem/1 var(--mono);color:var(--brand);flex:none}
 .faq details[open] summary::after{content:"\2212"}
-.faq details p{color:var(--muted);padding-bottom:var(--s4);margin:0}
+.faq details p{color:var(--muted);padding-bottom:var(--s4);margin:0;max-width:62ch}
 
 /* footer */
-footer{border-top:1px solid var(--line);padding:var(--s7) 0 var(--s8);color:var(--muted);font-size:.9rem}
+footer{border-top:2px solid var(--ink);padding:var(--s7) 0 var(--s8);color:var(--muted);font-size:.9rem}
 footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s6)}
 footer ul{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}
-footer h2{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);max-width:none}
-footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line);font-size:.8125rem}
+footer h2{font:700 .74rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);max-width:none}
+footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line);font-size:.8125rem;max-width:none}
 
 /* responsive */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:980px){
   nav.links{display:none}
-  .hero-grid,.demo,.qs,.arch{grid-template-columns:minmax(0,1fr)}
+  .hero-grid,.demo,.qs,.arch,.sec,.edges,.status{grid-template-columns:minmax(0,1fr)}
+  .sec{gap:var(--s4)}
   .hero-grid{gap:var(--s7)}
-  .g3,.trust{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .diff{grid-template-columns:repeat(2,minmax(0,1fr))}.diff .card,.diff .card.wide{grid-column:auto}
-  .flow{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:var(--s2)}
-  .flow>*{grid-column:1!important;grid-row:auto!important}
-  .farrow{height:26px}.farrow svg{transform:rotate(90deg)}
-  .fa-m,.fa-r{display:none}
+  .moments>div{grid-template-columns:minmax(0,1fr);gap:var(--s2)}
+  .moments dt{padding-top:0}
   section{padding:var(--s8) 0}
 }
+@media (max-width:700px){
+  .who-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .who-table,.who-table tbody,.who-table tr,.who-table th,.who-table td{display:block;width:auto!important}
+  .who-table tr{padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+  .who-table th,.who-table td{border:0;padding:var(--s1) 0}
+  .who-table td::before{content:attr(data-label);display:block;font:700 .7rem/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+}
 @media (max-width:620px){
-  .wrap{padding:0 var(--s4)}
-  .g3,.g2,.trust,.diff,.status{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding-inline:var(--s4)}
   .hero{padding-top:var(--s6)}
-  .chat{height:380px}
+  .log-body{min-height:560px}
+  .chat{height:420px}
   .hdr-actions .btn{display:none}
   .btn{width:100%}
   .cta{flex-direction:column}
+  .rules>li{grid-template-columns:36px minmax(0,1fr)}
 }
 </style>
 </head>
@@ -336,20 +322,20 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Bharat Voice Sahayak, back to top">
-      <span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 16v0M11 11v10M16 6v20M21 11v10M26 16v0"/></svg>
       Bharat Voice Sahayak
     </a>
     <nav class="links" aria-label="Sections">
-      <a href="#who">Who it serves</a>
+      <a href="#demo">Hear a call</a>
+      <a href="#who">Who calls</a>
       <a href="#call">The call</a>
-      <a href="#demo">Demo</a>
-      <a href="#why">Why it is different</a>
-      <a href="#architecture">Architecture</a>
-      <a href="#judges">Quickstart</a>
-      <a href="#faq">FAQ</a>
+      <a href="#why">Rules</a>
+      <a href="#architecture">How it is built</a>
+      <a href="#check">Check it</a>
+      <a href="#status">Status</a>
     </nav>
     <div class="hdr-actions">
-      <a class="btn sm" href="#demo">Try the demo</a>
+      <a class="btn sm" href="#demo">Hear a sample call</a>
       <button class="theme" id="theme" type="button" aria-label="Switch between light and dark theme">Theme</button>
     </div>
   </div>
@@ -361,202 +347,241 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 <section class="hero" id="top" aria-labelledby="h-hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow">Hindi &middot; Hinglish &middot; English voice agent</span>
-      <h1 id="h-hero">Government data, <em>spoken</em> over a plain phone call.</h1>
-      <p class="lead">Farmers, elderly callers and small shopkeepers get today&rsquo;s mandi price or their city&rsquo;s air quality by talking, in the language they already use. No app, no smartphone, no typing. Every answer says its date and source, and the agent never invents a number.</p>
+      <h1 id="h-hero">Mandi prices and city air quality, answered on a phone call.</h1>
+      <p class="hi-line hi" lang="hi">गेहूं का भाव? दिल्ली की हवा? फ़ोन पर पूछिए।</p>
+      <p class="lead">Bharat Voice Sahayak speaks Hindi and Hinglish. A farmer asks for wheat in Meerut. A family asks whether Delhi&rsquo;s air is safe today. The answer comes with the date of the data and where it came from. If there is no matching data, it says so and speaks no number.</p>
+      <p class="hi-lead hi" lang="hi">यह एक फ़ोन सेवा है। फ़ोन करके बोलिए या नंबर दबाइए, और अपनी फ़सल का मंडी भाव या शहर की हवा (AQI) पूछिए। जवाब के साथ आँकड़े की तारीख़ और जानकारी का स्रोत भी बताया जाता है। इस पेज पर दिखाए गए सारे भाव और AQI नमूने (SAMPLE) के हैं, असली नहीं। फ़ोन नंबर अभी जुड़ा नहीं है।</p>
       <div class="cta">
         <a class="btn" href="#demo">Hear a sample call</a>
-        <a class="btn ghost" href="#judges">Run the 1-second check</a>
+        <a class="btn ghost" href="#check">Run the check yourself</a>
       </div>
-      <ul class="facts" aria-label="At a glance">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Speech or keypad on every turn</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Built on Twilio Voice</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Zero npm dependencies</li>
-      </ul>
-      <p class="transparency"><span class="tag" style="margin:0">SAMPLE</span> Demo answers use made-up sample data, labelled out loud on every reply.</p>
+      <p class="status-line"><b>Status.</b> The server was deployed on Render&rsquo;s free tier on 30 Dec 2026, in SAMPLE mode, at <a href="https://bharat-voice-sahayak.onrender.com">bharat-voice-sahayak.onrender.com</a>. No phone number is connected yet, and no real call has been made and nobody has used it yet. The free instance sleeps when idle, so its first response can be slow. A number goes live for judging, and this page will carry it then. Until then the call you see here is the real server&rsquo;s output, played back with <span class="tag" style="margin-left:0">SAMPLE</span> data.</p>
+      <p class="fineprint">Speech or keypad on every turn. Twilio Voice webhooks. No npm dependencies.</p>
     </div>
 
-    <div class="phone" role="group" aria-label="Illustration of a call: the caller asks, the agent answers with date and source">
-      <div class="phone-top">
-        <div class="who-line">
-          <span class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-          <div><b>Bharat Voice Sahayak</b><span>Sample call</span></div>
-        </div>
-        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-      <div class="phone-body" id="heroPhone" aria-live="off"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ WHO -->
-<section class="alt" id="who" aria-labelledby="h-who">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Who it serves</span>
-      <h2 id="h-who">The data exists. Most people never see it.</h2>
-      <p class="lead">Mandi prices and air-quality readings are published as open data, on websites and in apps. Someone with a basic phone, a patchy data plan, or a preference for speaking Hindi never reaches them. A phone call is the interface almost everyone already has.</p>
-    </div>
-    <div class="grid g3">
-      <article class="card reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5z"/><path d="M12 13c0-3-2-5-5-5 0 3 2 5 5 5z"/><path d="M12 17c0-2.5 1.5-4 4-4 0 2.5-1.5 4-4 4z"/></svg></div>
-        <h3>Farmers</h3>
-        <p>Whether to load the tractor today depends on one number: the modal price at the nearest mandi, and how fresh it is.</p>
-        <p class="scenario">&ldquo;Meerut mein gehun ka bhaav&rdquo;: price range, modal price, date, source.</p>
-      </article>
-      <article class="card reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.710-9h1.790a4.5 4.5 0 1 1 0 9z"/></svg></div>
-        <h3>Elderly callers and families</h3>
-        <p>On a smoggy morning, the question is simple: is it a day to keep children and grandparents indoors?</p>
-        <p class="scenario">&ldquo;Delhi ka AQI&rdquo;: the number, the CPCB category, plain-Hindi advice.</p>
-      </article>
-      <article class="card reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></div>
-        <h3>Small shopkeepers</h3>
-        <p>Buying stock means knowing what vegetables cost at the wholesale mandi today, without leaving the counter.</p>
-        <p class="scenario">&ldquo;Pyaaz ka bhaav&rdquo;, then a callback request for the evening.</p>
-      </article>
-    </div>
-    <p class="cap reveal" style="margin-top:var(--s5)">These are the situations the agent is designed around, not testimonials.</p>
-  </div>
-</section>
-
-<!-- ============================================================ CALL FLOW -->
-<section id="call" aria-labelledby="h-call">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">The call</span>
-      <h2 id="h-call">One call, one question, one honest answer.</h2>
-      <p class="lead">A caller never needs a screen or a manual. Four moves, and a keypad always works as well as speech.</p>
-    </div>
-    <div class="flow reveal" role="group" aria-label="Call flow: greeting, menu, three paths, then answer and follow-up">
-      <div class="fnode f-greet">
-        <h3><span class="n">1</span>Dial</h3>
-        <p>The caller rings the number. The agent greets them in Hinglish; a returning caller hears a shortcut to their last question.</p>
-      </div>
-      <div class="farrow fa-l" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-      <div class="fnode keys f-menu">
-        <h3><span class="n">2</span>Say or press</h3>
-        <p><b>1</b> mandi price<br><b>2</b> air quality<br><b>3</b> callback<br><b>0</b> end<br><b>8</b> English &middot; <b>9</b> Hindi</p>
-      </div>
-      <div class="farrow fa-m" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-      <div class="fnode core f-a1"><h3><span class="n">3a</span>Mandi price</h3><p>Asks crop and mandi (or takes both in one sentence). Looks up the data.</p></div>
-      <div class="fnode core f-a2"><h3><span class="n">3b</span>Air quality</h3><p>Asks the city. Looks up the latest reading.</p></div>
-      <div class="fnode core f-a3"><h3><span class="n">3c</span>Callback</h3><p>Morning, afternoon or evening, by voice or key. The request is recorded.</p></div>
-      <div class="farrow fa-r" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-      <div class="fnode f-out">
-        <h3><span class="n">4</span>Hear, then get it in writing</h3>
-        <p>The answer with its <b>date and source</b>, then an SMS summary when messaging is configured. &ldquo;Anything else?&rdquo; loops back to the menu.</p>
-      </div>
-    </div>
-    <div class="flow-note reveal">
-      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Not understood twice in a row: a polite goodbye, never a loop.</span>
-      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>No matching data: it says so, and speaks no number.</span>
-      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Callbacks are recorded for follow-up; the agent states plainly that no outbound call is placed yet.</span>
+    <div class="log" role="group" aria-label="A sample call: the caller asks, the agent answers with date and source">
+      <div class="log-head"><span>Sample call, recorded from the server</span><span class="tag" style="margin:0">SAMPLE</span></div>
+      <div class="log-body" id="heroPhone" aria-live="off"></div>
     </div>
   </div>
 </section>
 
 <!-- ============================================================ DEMO -->
-<section class="alt" id="demo" aria-labelledby="h-demo">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Interactive demo</span>
-      <h2 id="h-demo">Take the call yourself.</h2>
-      <p class="lead">Choose what the caller says or presses. The agent lines below are the exact replies the server produces for these inputs, recorded from the running code and checked by an automated test. The numbers are labelled sample data.</p>
-    </div>
-    <div class="demo">
-      <div class="sim reveal">
-        <div class="sim-head">
-          <span class="badge">Simulation &middot; SAMPLE data</span>
-          <span id="simState" role="status"><i class="status-dot"></i>ringing</span>
-        </div>
-        <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Call transcript" tabindex="0"></div>
-        <div class="opts">
-          <div class="h" id="optHint">Choose what the caller says or presses:</div>
-          <div class="chips" id="chips"></div>
-        </div>
+<section class="paper" id="demo" aria-labelledby="h-demo">
+  <div class="wrap sec">
+    <div class="idx">01 &middot; Hear a call</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-demo">Take the call yourself.</h2>
+        <p class="lead">Pick what the caller says or presses. The agent&rsquo;s lines are what the server really replied to these inputs, recorded and checked by a test. No call is made, and the numbers are made up.</p>
       </div>
-      <div class="reveal">
-        <h3 style="font-size:var(--t-lg)">What to look for</h3>
-        <ol class="look">
-          <li><span class="k">1</span><span><b>Date and source, every time.</b> Each price or AQI is announced as sample data first, then given with its data date and source.</span></li>
-          <li><span class="k">2</span><span><b>It refuses to guess.</b> Try &ldquo;Patna mein chawal ka bhaav&rdquo;: no row exists, so you hear &ldquo;not found&rdquo; and no number.</span></li>
-          <li><span class="k">3</span><span><b>Speech or keys.</b> The callback is booked with keypad then voice; either works at any point.</span></li>
-          <li><span class="k">4</span><span><b>It remembers.</b> After you end the call, ring again from the same number.</span></li>
-        </ol>
-        <div class="tools">
-          <button type="button" id="autoplay">&#9654; Play a full call</button>
-          <button type="button" id="restart">&#8635; Restart</button>
-          <button type="button" id="toggleSms" aria-pressed="true">SMS preview: on</button>
+      <div class="demo">
+        <div class="sim">
+          <div class="sim-head">
+            <span class="badge">Simulation &middot; SAMPLE data</span>
+            <span id="simState" role="status"><i class="status-dot"></i>ringing</span>
+          </div>
+          <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Call transcript" tabindex="0"></div>
+          <div class="opts">
+            <div class="h" id="optHint">Choose what the caller says or presses:</div>
+            <div class="chips" id="chips"></div>
+          </div>
         </div>
-        <p class="cap" style="margin-top:var(--s4)">The dashed SMS bubble is the summary the app would text. It is only sent when Twilio messaging is configured; otherwise it is a logged dry run and is never counted as sent.</p>
-        <noscript><p class="cap"><strong>The interactive demo needs JavaScript.</strong> The same call can be read in the repository&rsquo;s <code>npm run judge</code> output.</p></noscript>
+        <div>
+          <h3>What to listen for</h3>
+          <ol class="look">
+            <li><span><b>Date and source, every time.</b> Each price or AQI is announced as sample data first, then given with its data date and source.</span></li>
+            <li><span><b>No row, no number.</b> Try &ldquo;Patna mein chawal ka bhaav&rdquo;. There is no such row, so you hear &ldquo;not found&rdquo; and nothing else.</span></li>
+            <li><span><b>Voice or keys.</b> The callback is booked with the keypad, then by voice. Either works at any point.</span></li>
+            <li><span><b>It remembers.</b> End the call, then ring again from the same number.</span></li>
+          </ol>
+          <div class="tools">
+            <button type="button" id="autoplay">&#9654; Play a full call</button>
+            <button type="button" id="restart">&#8635; Restart</button>
+            <button type="button" id="toggleSms" aria-pressed="true">SMS preview: on</button>
+          </div>
+          <p class="cap" style="margin-top:var(--s4)">The dashed SMS is the text the app would send. It is only sent when Twilio messaging is configured; otherwise it is a logged dry run and is never counted as sent.</p>
+          <noscript><p class="cap"><strong>The interactive demo needs JavaScript.</strong> The same call is printed by <code>npm run judge</code>.</p></noscript>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============================================================ WHY DIFFERENT -->
-<section id="why" aria-labelledby="h-why">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Why it is different</span>
-      <h2 id="h-why">Built for trust before cleverness.</h2>
-      <p class="lead">A voice agent that sounds confident and is wrong about a price is worse than no agent. Each choice below exists to keep the answer honest and usable.</p>
+<!-- ============================================================ WHO -->
+<section id="who" aria-labelledby="h-who">
+  <div class="wrap sec">
+    <div class="idx">02 &middot; Who calls</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-who">Three questions it was built to answer.</h2>
+        <p class="lead">Mandi prices and air-quality readings are published as open data, on websites and in apps. Someone with a basic phone, a thin data plan or a preference for Hindi never gets there. A phone call is the screen they already have.</p>
+      </div>
+      <table class="who-table">
+        <caption class="sr-only">Three scenarios: who calls, what they say, and what they hear. The numbers are SAMPLE data.</caption>
+        <thead><tr><th scope="col">Who</th><th scope="col">Says</th><th scope="col">Hears <span class="tag">SAMPLE</span></th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">A farmer<span>Load the tractor today, or wait? It turns on one number and how old it is.</span></th>
+            <td class="says" data-label="Says" lang="hi-Latn">Meerut mein gehun ka bhaav</td>
+            <td data-label="Hears (SAMPLE data)">Wheat, Meerut, Uttar Pradesh. <b>2,350 to 2,550</b> rupees a quintal, modal <b>2,450</b>. Data date <b>1 December 2026</b>. The source is named aloud.</td>
+          </tr>
+          <tr>
+            <th scope="row">A family<span>A smoggy morning: do the children and grandparents stay in?</span></th>
+            <td class="says" data-label="Says" lang="hi">दिल्ली का AQI</td>
+            <td data-label="Hears (SAMPLE data)">Delhi AQI <b>245</b>, category Poor, 1 December 2026, 9 am. Then advice: children and the elderly should stay indoors.</td>
+          </tr>
+          <tr>
+            <th scope="row">A shopkeeper<span>Buying stock without leaving the counter.</span></th>
+            <td class="says" data-label="Says" lang="hi-Latn">Pyaaz ka bhaav</td>
+            <td data-label="Hears (SAMPLE data)">It asks which mandi. Say &ldquo;Delhi&rdquo; and: onion, <b>1,400 to 2,000</b> rupees a quintal, modal <b>1,700</b>, 1 December 2026. Then a callback slot for the evening, if wanted.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="cap" style="margin-top:var(--s4)">These are the situations the agent is designed around, not testimonials. Nobody has used it yet.</p>
     </div>
-    <div class="diff">
-      <article class="card reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.5 3 3 6 6 7M11 5c-.5 3-3 6-6 7"/><path d="m13 21 4-10 4 10M14.5 18h5"/></svg></div>
-        <h3>Hindi, Hinglish and Devanagari, together</h3>
-        <p>People mix languages mid-sentence, and speech recognition may return Roman or Devanagari spellings. All of these mean the same thing to the agent:</p>
-        <div class="said" lang="hi"><span>गेहूं का भाव</span><span lang="hi-Latn">gehun ka bhaav</span><span lang="en">wheat</span></div>
-      </article>
-      <article class="card reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg></div>
-        <h3>Government open data, with its receipt</h3>
-        <p>Every answer speaks the data date and the source. The shape of a reply:</p>
-        <div class="mini" aria-label="Fields in every spoken answer">
-          <div class="row"><span>Value</span><span>range + modal price</span></div>
-          <div class="row"><span>Date</span><span>of the data, spoken</span></div>
-          <div class="row"><span>Source</span><span>named, spoken</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ THE CALL -->
+<section class="paper" id="call" aria-labelledby="h-call">
+  <div class="wrap sec">
+    <div class="idx">03 &middot; The call</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-call">Exactly what the caller hears.</h2>
+        <p class="lead">Four moves. The lines below are copied from the server&rsquo;s own output, and a test fails if they ever stop matching it.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>The greeting and the menu</h3>
+            <p class="said-line" data-recorded lang="hi-Latn">Namaste! Bharat Voice Sahayak mein aapka swagat hai. Mandi bhaav ke liye ek dabaiye ya mandi boliye. Hawa ki quality, yaani AQI, ke liye do dabaiye ya AQI boliye. Callback book karne ke liye teen dabaiye ya callback boliye. Khatam karne ke liye shoonya dabaiye. For English, press eight. Hindi mein sunne ke liye nau dabaiye.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Say it, or press it</h3>
+            <p style="color:var(--muted);margin:0">Speech and keypad both work on every turn, so a misheard word never traps a caller. Not understood twice in a row, it says goodbye politely instead of looping.</p>
+            <ul class="keys" aria-label="Keypad menu">
+              <li><span class="key">1</span> mandi price</li>
+              <li><span class="key">2</span> air quality</li>
+              <li><span class="key">3</span> callback</li>
+              <li><span class="key">0</span> end the call</li>
+              <li><span class="key">8</span> English</li>
+              <li><span class="key">9</span> Hindi</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>The answer, with its receipt</h3>
+            <p style="color:var(--muted);margin:0">Sample data is announced first, then the figures, then the date and the source. Then it asks &ldquo;Aur kuch jaanna hai?&rdquo; and repeats the menu.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>A text to keep</h3>
+            <p style="color:var(--muted);margin:0">Numbers are hard to hold in your head on a call. After an answer or a booking, a short Hinglish SMS repeats it with the data date and, for sample data, the SAMPLE label. Sending never delays the call.</p>
+          </div>
+        </li>
+      </ol>
+      <dl class="moments">
+        <div>
+          <dt>Booking a callback</dt>
+          <dd>
+            <p class="said-line" data-recorded lang="hi-Latn">Aapko callback kis samay chahiye? Subah ke liye ek dabaiye, dopahar ke liye do, shaam ke liye teen. Ya subah, dopahar ya shaam boliye.</p>
+            <p class="said-line" data-recorded lang="hi-Latn" style="margin-top:var(--s2)">Theek hai. Maine aapke liye shaam ka callback note kar liya hai. Dhyan dijiye, yeh abhi demo service hai, isliye asli callback nahi aayega.</p>
+            <p class="note">The request is recorded and shows on the dashboard. Nobody phones back yet, and the agent says so.</p>
+          </dd>
         </div>
-      </article>
-      <article class="card reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <h3>It never invents a price</h3>
-        <p>If there is no matching row, the reply says it could not find one and contains no number. Demo data is announced as sample data out loud, in the SMS, and on the dashboard.</p>
-      </article>
-      <article class="card wide reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <h3>Caller memory</h3>
-        <p>The incoming caller ID is the memory key. Ring again and the greeting becomes: &ldquo;Last time you asked about Delhi&rsquo;s AQI. Press 1 to hear it again.&rdquo; One key instead of a whole question, which matters on a slow, noisy line.</p>
-      </article>
-      <article class="card wide reveal">
-        <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <h3>An SMS to keep</h3>
-        <p>Numbers are hard to hold in your head on a call. After an answer or booking, a short Hinglish text repeats it, including the data date and the sample label when it applies. Sending never delays the call: if messaging fails, the caller does not notice.</p>
-      </article>
+        <div>
+          <dt>Calling again</dt>
+          <dd>
+            <p class="said-line" data-recorded lang="hi-Latn">Namaste! Bharat Voice Sahayak mein aapka dobara swagat hai. Pichhli baar aapne Delhi ka AQI poochha tha. Wahi phir se sunne ke liye ek dabaiye. Kuch aur poochne ke liye do dabaiye. Khatam karne ke liye shoonya dabaiye.</p>
+            <p class="note">The caller ID is the memory key. One key instead of a whole question, which matters on a noisy line.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>When there is no data</dt>
+          <dd>
+            <p class="said-line" data-recorded lang="hi-Latn">Mujhe Patna mein chawal ka bhaav nahi mila. Main andaaza nahi laga sakta. Aap dobara koshish kar sakte hain.</p>
+            <p class="note">No number, no estimate.</p>
+          </dd>
+        </div>
+      </dl>
     </div>
-    <div class="trust" style="margin-top:var(--s8)">
-      <div class="reveal"><h3>Failure never reaches the caller</h3><p>A data outage falls back to labelled sample data; a disk error falls back to memory; an SMS error is invisible. Any unexpected error still returns valid TwiML with a short apology.</p></div>
-      <div class="reveal"><h3>Privacy by default</h3><p>Phone numbers are masked in logs, the dashboard and exports. No speech transcripts or message bodies are stored. The dashboard sits behind a login.</p></div>
-      <div class="reveal"><h3>Hardened webhooks</h3><p>Twilio request-signature validation, per-IP rate limits, a 64 KB body cap and a strict content-security policy on every page the server serves.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ RULES -->
+<section id="why" aria-labelledby="h-why">
+  <div class="wrap sec">
+    <div class="idx">04 &middot; Rules</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-why">Four rules it does not break.</h2>
+        <p class="lead">A voice that sounds sure and is wrong about a price is worse than silence. These are the choices that keep an answer usable.</p>
+      </div>
+      <ol class="rules">
+        <li>
+          <div>
+            <h3>Say the date and the source.</h3>
+            <p>Every price and AQI is spoken with the date of the data and where it came from, so a caller can judge how old and how official it is. The same facts go into the SMS.</p>
+            <p class="proof">npm run judge: &ldquo;every answer speaks its data date and a source&rdquo;</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>No matching row, no number.</h3>
+            <p>If nothing matches, the reply says it could not find an answer and contains no figure. It never fills the gap with an estimate.</p>
+            <p class="proof">npm run judge: &ldquo;unknown crop/city: says not found and speaks no number&rdquo;</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Say SAMPLE out loud.</h3>
+            <p>Demo figures are made up, and the agent begins every one with &ldquo;yeh SAMPLE data hai, sirf demo ke liye&rdquo;. The SMS carries the label, and so does the dashboard.</p>
+            <p class="proof">npm run judge: &ldquo;every price / AQI answer announces SAMPLE&rdquo;</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Keep failure away from the caller.</h3>
+            <p>A data outage falls back to labelled sample data. A disk error falls back to memory. An SMS error is invisible. Any unexpected error still returns valid TwiML with a short apology.</p>
+            <p class="proof">test/server.test.js, test/edge.test.js</p>
+          </div>
+        </li>
+      </ol>
+      <h3 style="margin-top:var(--s7)">One question, three spellings.</h3>
+      <p class="cap" style="margin-top:var(--s2)">People mix languages mid-sentence, and speech recognition may return Roman or Devanagari. All of these mean wheat to the agent:</p>
+      <div class="said" lang="hi"><span>गेहूं का भाव</span><span lang="hi-Latn">gehun ka bhaav</span><span lang="en">wheat price</span></div>
+      <div class="edges">
+        <div>
+          <h3>Privacy</h3>
+          <p>Phone numbers are masked in logs, the dashboard and exports. Speech transcripts and SMS bodies are not stored. The dashboard sits behind a login.</p>
+        </div>
+        <div>
+          <h3>The edge</h3>
+          <p>Twilio request-signature validation, per-IP rate limits, a 64 KB body cap and a strict content-security policy on served pages. All of it is tested locally; the signature check has not yet met a request that Twilio really sent.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ============================================================ ARCHITECTURE -->
-<section class="alt" id="architecture" aria-labelledby="h-arch">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Architecture</span>
-      <h2 id="h-arch">Stateless webhooks, a pure core, fenced-off side effects.</h2>
-      <p class="lead">Conversation state travels in each webhook&rsquo;s action URL, so any server instance can serve any turn. Persistence and SMS happen after the reply is built, and their failures never reach the caller.</p>
-    </div>
-    <div class="arch">
-      <div class="reveal">
-        <div class="diagram" role="img" aria-labelledby="dg-t dg-d">
+<section class="paper" id="architecture" aria-labelledby="h-arch">
+  <div class="wrap sec">
+    <div class="idx">05 &middot; How it is built</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-arch">State rides in the URL, so any instance can answer any turn.</h2>
+        <p class="lead">The conversation is a pure function: what was said and where the call is go in; the reply and the next state come out. Saving and texting happen after the reply is built, and their failures never reach the caller.</p>
+      </div>
+      <div class="arch">
+        <div>
+<div class="diagram" role="img" aria-labelledby="dg-t dg-d">
           <svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
             <title id="dg-t">Architecture of Bharat Voice Sahayak</title>
             <desc id="dg-d">A caller phone connects to Twilio Voice, which posts webhooks to a Node.js server. The server runs a pure conversation state machine and a data layer that reads BharatData open data in live mode or falls back to labelled SAMPLE data. Side effects happen after the reply is built: a JSON store, an SMS summary through the Twilio REST API, and a dashboard that reads statistics from the store.</desc>
@@ -629,40 +654,42 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
             <text class="lbl" x="300" y="498" text-anchor="middle">stats (numbers masked)</text>
           </svg>
         </div>
-        <div class="legend" aria-hidden="true">
-          <span><i style="background:color-mix(in srgb,var(--brand) 10%,var(--card));border-color:var(--brand)"></i>our code</span>
-          <span><i style="background:var(--sample-bg);border-color:var(--sample-line)"></i>SAMPLE (made-up) data</span>
-          <span><i style="background:var(--card);border-style:dashed;border-color:var(--muted)"></i>implemented and stub-tested; live connection is next</span>
+          <div class="legend" aria-hidden="true">
+            <span><i style="background:color-mix(in srgb,var(--brand) 10%,var(--card));border-color:var(--brand)"></i>our code</span>
+            <span><i style="background:var(--sample-bg);border-color:var(--sample-line)"></i>SAMPLE (made-up) data</span>
+            <span><i style="background:var(--card);border-style:dashed;border-color:var(--muted)"></i>written and stub-tested; never run live</span>
+          </div>
         </div>
+        <ol class="path" aria-label="Request path, step by step">
+          <li><b>Twilio posts the call</b>Each turn is a <code>&lt;Gather&gt;</code> for speech or keys, with vocabulary hints in Roman and Devanagari.</li>
+          <li><b>Edge checks</b>Rate limit, body cap and signature validation run before any logic.</li>
+          <li><b>Pure conversation core</b>Input and state in; reply, next state and an event out. No I/O, so it is tested without a phone.</li>
+          <li><b>Data layer</b>Open data with a timeout, or labelled sample data on any failure.</li>
+          <li><b>Side effects after the reply</b>Call log, caller memory, booking and SMS are fenced: none can break the call.</li>
+        </ol>
       </div>
-      <ol class="path reveal" aria-label="Request path, step by step">
-        <li><b>Twilio posts the call</b>Each turn is a <code>&lt;Gather&gt;</code> for speech or keys, with vocabulary hints in Roman and Devanagari.</li>
-        <li><b>Edge checks</b>Rate limit, body cap and signature validation run before any logic.</li>
-        <li><b>Pure conversation core</b>Input and state in; reply, next state and an event out. No I/O, so it is exhaustively testable.</li>
-        <li><b>Data layer</b>Open data with a timeout, or labelled sample data on any failure.</li>
-        <li><b>Side effects after the reply</b>Call log, caller memory, booking and SMS are fenced: none can break the call.</li>
-      </ol>
     </div>
   </div>
 </section>
 
-<!-- ============================================================ JUDGE QUICKSTART -->
-<section id="judges" aria-labelledby="h-judge">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Quickstart for reviewers</span>
-      <h2 id="h-judge">See it work in about a second.</h2>
-      <p class="lead">Needs only Node.js 18 or newer. There is nothing to install: no packages, no accounts, no network.</p>
-    </div>
-    <div class="qs">
-      <ol class="steps reveal">
-        <li><span class="n" aria-hidden="true">1</span><div><h3>Play a scripted call</h3><p><code>npm run judge</code> starts the real webhook server on a loopback port and drives a whole call over HTTP the way Twilio would, then checks the product promises on the actual output: sample label, date and source, no number when nothing matches, keypad booking, caller memory, SMS summary.</p></div></li>
-        <li><span class="n" aria-hidden="true">2</span><div><h3>Run the full test suite</h3><p><code>npm test</code> runs the automated suite with the built-in Node test runner, including an end-to-end run of the real server process.</p></div></li>
-        <li><span class="n" aria-hidden="true">3</span><div><h3>Explore the server</h3><p><code>npm start</code>, then open <code>/dashboard</code> for calls, bookings, outcomes and sample-versus-live counts. Numbers are masked.</p></div></li>
-      </ol>
-      <div class="reveal">
-        <div class="term">
-          <div class="term-bar"><span>terminal</span><button class="copy" type="button" data-copy="npm run judge" aria-label="Copy command: npm run judge">Copy</button></div>
+<!-- ============================================================ CHECK YOURSELF -->
+<section id="check" aria-labelledby="h-check">
+  <div class="wrap sec">
+    <div class="idx">06 &middot; Check it</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-check">See it work in about a second.</h2>
+        <p class="lead">Needs Node.js 18 or newer. Nothing to install: no packages, no accounts, no network.</p>
+      </div>
+      <div class="qs">
+        <ol class="qsteps">
+          <li><div><h3>Play a scripted call</h3><p><code>npm run judge</code> starts the real webhook server on a loopback port and drives a whole call over HTTP the way Twilio would. Then it checks the promises on the actual output: sample label, date and source, no number when nothing matches, keypad booking, caller memory, SMS summary.</p></div></li>
+          <li><div><h3>Run the whole suite</h3><p><code>npm test</code> uses the built-in Node test runner, including end-to-end runs of the real server process.</p></div></li>
+          <li><div><h3>Open the dashboard</h3><p><code>npm start</code>, then <code>/dashboard</code> for calls, bookings, outcomes and sample-versus-live counts. Numbers are masked.</p></div></li>
+        </ol>
+        <div>
+          <div class="term">
+            <div class="term-bar"><span>terminal</span><button class="copy" type="button" data-copy="npm run judge" aria-label="Copy command: npm run judge">Copy</button></div>
 <pre><span class="p">$</span> npm run judge
 Bharat Voice Sahayak: judge quickstart
 SIMULATED: the real webhook server, SAMPLE data, in-memory store.
@@ -673,62 +700,74 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
   [SMS dry run] ... data date 1 December 2026 ...
 <span class="ok">PASS</span>  every price / AQI answer announces SAMPLE
 <span class="ok">PASS</span>  unknown crop/city: says "not found" and speaks no number
-<span class="ok">PASS</span>  second call, same number: returning shortcut
+<span class="ok">PASS</span>  a second call from the same number gets the returning-caller shortcut
 <span class="ok">All <span id="checkCount">12</span> checks passed.</span></pre>
+          </div>
+          <div class="term">
+            <div class="term-bar"><span>terminal</span><button class="copy" type="button" data-copy="npm test" aria-label="Copy command: npm test">Copy</button></div>
+<pre><span class="p">$</span> npm test
+ℹ tests 294
+ℹ pass 294
+ℹ fail 0</pre>
+          </div>
+          <p class="cap" style="margin-top:var(--s4)">Output abridged. This exercises the webhook logic only: no phone, speech recognition or text-to-speech is involved. The suite runs against stubs and a loopback server, not against Twilio.</p>
         </div>
-        <p class="cap" style="margin-top:var(--s4)">Output abridged. This runs the webhook logic only: no phone, speech recognition or text-to-speech is involved.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============================================================ STATUS -->
-<section class="alt" id="status" aria-labelledby="h-status">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Status</span>
-      <h2 id="h-status">What is built, and what comes next.</h2>
-      <p class="lead">The agent and its operations tooling are complete and covered by automated tests. The next milestone is putting it on a real number with real data.</p>
-    </div>
-    <div class="status">
-      <div class="card reveal">
-        <span class="state ok">Shipped</span>
-        <ul class="ticks">
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Voice agent.</b> Mandi prices, city AQI, callback booking, three spoken languages, caller memory, speech or keypad on every turn.</span></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>SMS summaries.</b> Twilio REST integration, dry run until credentials are set.</span></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Operations.</b> Authenticated dashboard, JSON and CSV export, structured logs, rate limits, request-signature validation.</span></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Quality.</b> An automated suite including end-to-end runs of the real server, with zero npm dependencies.</span></li>
-        </ul>
+<section class="paper" id="status" aria-labelledby="h-status">
+  <div class="wrap sec">
+    <div class="idx">07 &middot; Status</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-status">What is built, and what is not.</h2>
+        <p class="lead">The agent and its operations tooling are written and tested. The server is deployed on Render&rsquo;s free tier (30 Dec 2026) in SAMPLE mode, but it has not taken a call. Public phone line: it goes live for judging, and the steps below are the work between here and there.</p>
       </div>
-      <div class="card next reveal">
-        <span class="state next">Next</span>
-        <ul class="ticks">
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span><b>Public phone line.</b> Deploy the server and connect a Twilio number, then confirm request signatures and speech recognition on real calls.</span></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span><b>Live open data.</b> Connect BharatData for daily mandi prices and station-level AQI, with source and date spoken on every answer.</span></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span><b>Real callbacks.</b> A follow-up process behind the booking feature.</span></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span><b>Reach.</b> More crops, mandis and cities; Marathi and Punjabi; recognition tuning from real call data.</span></li>
-        </ul>
+      <div class="status">
+        <div>
+          <span class="state ok">Built and tested locally</span>
+          <ul class="ticks">
+            <li><b>Voice agent.</b> Mandi prices, city AQI, callback booking, three spoken languages, caller memory, speech or keypad on every turn.</li>
+            <li><b>SMS summaries.</b> Twilio REST integration; a dry run until credentials are set.</li>
+            <li><b>Operations.</b> Authenticated dashboard, JSON and CSV export, structured logs, rate limits, request-signature validation.</li>
+            <li><b>Quality.</b> An automated suite with end-to-end runs of the real server, and zero npm dependencies.</li>
+          </ul>
+        </div>
+        <div>
+          <span class="state next">Not done yet</span>
+          <ul class="ticks">
+            <li><b>Public phone line.</b> Connect a Twilio number to the deployed server. Then one real call, to confirm request signatures, speech recognition and the Hindi voice.</li>
+            <li><b>Live open data.</b> Connect BharatData for daily mandi prices and station-level AQI. The live mode is written and stub-tested, never run against the service.</li>
+            <li><b>Real callbacks.</b> A follow-up process behind the booking feature.</li>
+            <li><b>Reach.</b> More crops, mandis and cities; Marathi and Punjabi; recognition tuning from real calls.</li>
+          </ul>
+        </div>
       </div>
+      <p class="cap" style="margin-top:var(--s6)"><strong>Data transparency.</strong> Every price and AQI value in demos, screenshots and tests is made-up sample data with a fixed date, announced as such on every spoken reply, SMS and dashboard row. No usage figures, ratings or testimonials appear anywhere, because none exist.</p>
     </div>
-    <p class="cap reveal" style="margin-top:var(--s5);max-width:72ch"><strong>Data transparency.</strong> All prices and AQI values in demos, screenshots and tests are made-up sample data with a fixed date. They are announced as such on every spoken reply, SMS and dashboard row. No usage figures, ratings or testimonials are shown anywhere because none exist yet.</p>
   </div>
 </section>
 
 <!-- ============================================================ FAQ -->
 <section id="faq" aria-labelledby="h-faq">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">FAQ</span>
-      <h2 id="h-faq">Questions, answered plainly.</h2>
-    </div>
-    <div class="faq reveal">
-      <details><summary>Are these real prices?</summary><p>Not in the demo. Demo answers come from a small set of made-up sample rows with a fixed date, and the agent says so out loud. The production design reads BharatData government open data; connecting it to a live feed is the next milestone.</p></details>
-      <details><summary>Can I call it right now?</summary><p>Not yet: the public phone line is the next milestone. Until then, use the simulated call above, or run <code>npm run judge</code> to watch the real server handle a full call.</p></details>
-      <details><summary>What if it does not understand me?</summary><p>It asks again, and every question can be answered with the keypad instead. After two failed attempts it ends the call politely rather than looping.</p></details>
-      <details><summary>What happens when there is no data for my question?</summary><p>The agent says it could not find an answer and offers to try again. It never fills the gap with an estimate.</p></details>
-      <details><summary>Does it store my number?</summary><p>Only to recognise you next time and to record callback requests. Numbers are masked in logs, the dashboard and exports; speech transcripts and message bodies are not stored.</p></details>
-      <details><summary>Does the callback actually ring me back?</summary><p>A callback request is recorded and appears on the dashboard. Placing the outbound call is on the roadmap, and the agent tells the caller that clearly.</p></details>
-      <details><summary>Why classic Twilio webhooks instead of a streaming voice model?</summary><p>Speech or keypad input with a plain webhook is simple, cheap and robust on poor lines, and it works on any account tier. A streaming conversation layer is a possible later upgrade.</p></details>
+  <div class="wrap sec">
+    <div class="idx">08 &middot; Questions</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-faq">Plain answers.</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Are these real prices?</summary><p>Not in the demo. Demo answers come from a few made-up rows with a fixed date, and the agent says so out loud. The design reads BharatData government open data; the live mode is written but has not been run against the service yet.</p></details>
+        <details><summary>Can I call it right now?</summary><p>Not yet. No number is connected. A number goes live for judging, and this page will show it then. Until then, use the simulated call above, or run <code>npm run judge</code> to watch the real server handle a whole call.</p></details>
+        <details><summary>What if it does not understand me?</summary><p>It asks again, and every question can be answered with the keypad instead. After two failed attempts it ends the call politely rather than looping.</p></details>
+        <details><summary>What happens when there is no data for my question?</summary><p>The agent says it could not find an answer and offers to try again. It never fills the gap with an estimate.</p></details>
+        <details><summary>Does it store my number?</summary><p>Only to recognise you next time and to record callback requests. Numbers are masked in logs, the dashboard and exports. Speech transcripts and message bodies are not stored.</p></details>
+        <details><summary>Does the callback actually ring me back?</summary><p>No. A callback request is recorded and appears on the dashboard. Placing the outbound call is not built, and the agent tells the caller so.</p></details>
+        <details><summary>Why classic Twilio webhooks and not a streaming voice model?</summary><p>Speech or keypad input over a plain webhook is simple, cheap and dependable on poor lines, and it works on any Twilio account tier. A streaming layer is a possible later upgrade.</p></details>
+      </div>
     </div>
   </div>
 </section>
@@ -738,18 +777,17 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
 <footer>
   <div class="wrap">
     <div class="cols">
-      <div style="max-width:42ch">
-        <strong style="color:var(--ink)">Bharat Voice Sahayak</strong>
-        <p style="margin-top:var(--s2)">A Hindi/Hinglish voice agent that turns open government data into a phone call.</p>
+      <div style="max-width:44ch">
+        <strong style="color:var(--ink);font-family:var(--serif);font-size:1.1rem">Bharat Voice Sahayak</strong>
+        <p style="margin-top:var(--s2)">A Hindi and Hinglish voice agent that turns open government data into a phone call.</p>
       </div>
-      <div><h2>Explore</h2><ul><li><a href="#demo">Interactive demo</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#judges">Quickstart</a></li><li><a href="#status">Status</a></li></ul></div>
+      <div><h2>On this page</h2><ul><li><a href="#demo">Hear a call</a></li><li><a href="#architecture">How it is built</a></li><li><a href="#check">Check it</a></li><li><a href="#status">Status</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/DevK-26/bharat-voice-sahayak">Source code</a></li><li><a href="https://opensource.org/license/mit">MIT license</a></li></ul></div>
     </div>
     <p class="fine">Built for the Twilio Voice AI Hackathon. Not affiliated with or endorsed by Twilio. All prices and AQI values on this page are made-up sample data.</p>
   </div>
 </footer>
 
-<!-- Recorded from the running server by `npm run sync:landing` (scripts/sync-landing.js); test/landing.test.js fails if it drifts. -->
 <script type="application/json" id="call-data">{
  "turns": [
   {
@@ -843,18 +881,6 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
     labelTheme();
   });
 
-  /* ----------------------------------------------------------- reveal */
-  var revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !reduce) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-    revealEls.forEach(function (el) { io.observe(el); });
-    setTimeout(function () { revealEls.forEach(function (el) { el.classList.add('in'); }); }, 2500); // failsafe
-  } else {
-    revealEls.forEach(function (el) { el.classList.add('in'); });
-  }
-
   /* ------------------------------------------------------ copy buttons */
   document.querySelectorAll('.copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -888,9 +914,9 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
   }
   function hasDevanagari(s) { return /[ऀ-ॿ]/.test(s); }
 
-  /* ----------------------------------------------- hero phone (loop) */
+  /* ----------------------------------------------- hero transcript (loop) */
   var heroPhone = document.getElementById('heroPhone');
-  function heroBubble(kind, label, text, sample) {
+  function heroLine(kind, label, text, sample) {
     var b = el('div', 'b ' + kind);
     var m = el('span', 'meta', label);
     if (sample) m.appendChild(el('span', 'tag', 'SAMPLE'));
@@ -925,10 +951,10 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
         var t = TURNS[scenes[i]];
         if (!reduce) await heroWait(i === 0 ? 500 : 1400);
         if (id !== heroRun) return;
-        heroBubble('caller', 'Caller says', t.caller.text, false);
+        heroLine('caller', 'Caller says', t.caller.text, false);
         if (!reduce) await heroWait(900);
         if (id !== heroRun) return;
-        heroBubble('agent', 'Agent', split(t.agent)[0], true);
+        heroLine('agent', 'Sahayak', split(t.agent)[0], true);
         if (!reduce) await heroWait(500);
         heroReceipt(t);
       }
@@ -985,13 +1011,13 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
   }
 
   async function agentSays(turn, id) {
-    var typing = el('div', 'typing', 'Agent is speaking…');
+    var typing = el('div', 'typing', 'Sahayak is speaking…');
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
     await wait(650);
     typing.remove();
     if (id !== runId) return false;
-    bubble('agent', 'Agent', turn.agent, { sample: SAMPLE_RE.test(turn.agent), split: true });
+    bubble('agent', 'Sahayak', turn.agent, { sample: SAMPLE_RE.test(turn.agent), split: true });
     if (turn.sms && smsOn) {
       await wait(350);
       if (id !== runId) return false;

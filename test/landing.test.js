@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { checkPromises, runScriptedCall } from '../scripts/judge-quickstart.js';
 import { recordedCall } from '../scripts/sync-landing.js';
 import { GREETING } from '../src/conversation.js';
@@ -22,6 +22,12 @@ test('the simulated call on the landing page is exactly what the real server say
   assert.deepEqual(embedded, real);
   assert.equal(embedded.turns[0].agent, GREETING, 'first agent line is the real greeting');
   assert.ok(embedded.turns.some((t) => /SAMPLE/.test(t.agent)), 'sample answers are announced');
+  // Lines printed statically in the page (marked data-recorded) must be words the server really said, so the
+  // "exactly what the caller hears" section cannot drift from the code either.
+  const said = [...embedded.turns, embedded.returning].map((t) => t.agent.replace(/\s+/g, ' '));
+  const marked = [...html.matchAll(/<p class="said-line" data-recorded[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/\s+/g, ' ').trim());
+  assert.ok(marked.length >= 5, 'the page quotes the greeting, booking, returning-caller and not-found lines');
+  for (const line of marked) assert.ok(said.some((a) => a.includes(line)), `page quotes a line the server never says: ${line}`);
 });
 
 test('the quickstart section matches the real command: the check count and the npm scripts it names exist', async () => {
@@ -31,6 +37,14 @@ test('the quickstart section matches the real command: the check count and the n
   const scripts = JSON.parse(read('package.json')).scripts;
   for (const name of ['judge', 'test', 'start']) assert.ok(scripts[name], `npm ${name} exists`);
   assert.match(html, /npm run judge/);
+  // the `npm test` output shown on the page states the real number of tests (counted the way docs.test.js counts them)
+  const dir = new URL('./', import.meta.url);
+  let real = 0;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.test.js'))) real += (readFileSync(new URL(f, dir), 'utf8').match(/^test\(/gm) ?? []).length;
+  const shown = /ℹ tests (\d+)\nℹ pass (\d+)\nℹ fail 0/.exec(html);
+  assert.ok(shown, 'page shows npm test output');
+  assert.equal(Number(shown[1]), real, 'page shows the real test count');
+  assert.equal(shown[1], shown[2]);
 });
 
 // ---------------------------------------------------------------- contrast (WCAG 2.2 AA, computed from the tokens)
@@ -105,9 +119,10 @@ test('self-contained and fast: no external assets, no frameworks, inline CSS/JS,
   assert.doesNotMatch(html, /<(img|iframe|video|audio|object|embed)\b/);
   assert.doesNotMatch(style, /@import|url\(\s*['"]?https?:/);
   assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)|cdn\.|unpkg|jsdelivr|cdnjs/);
-  // the only absolute URLs are: schema.org context, the license page, the source repository, and canonical TODO comments
+  // the only absolute URLs are: schema.org context, the license page, the source repository, the deployed server (linked from the status line), and this page's own address
+  // (canonical link and og:url: the page is published on GitHub Pages)
   const urls = new Set([...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/https?:\/\/[^\s"'<)]+/g)].map((m) => m[0]));
-  for (const u of urls) assert.match(u, /^https?:\/\/(schema\.org|opensource\.org\/license\/mit|github\.com\/DevK-26\/bharat-voice-sahayak|www\.w3\.org\/2000\/svg)/, u);
+  for (const u of urls) assert.match(u, /^https?:\/\/(schema\.org|opensource\.org\/license\/mit|github\.com\/DevK-26\/bharat-voice-sahayak|bharat-voice-sahayak\.onrender\.com|devk-26\.github\.io\/bharat-voice-sahayak\/|www\.w3\.org\/2000\/svg)/, u);
   assert.ok(statSync(new URL('../docs/index.html', import.meta.url)).size < 120 * 1024, 'page stays under 120 KB');
   // all text the page's script puts on screen goes through textContent: nothing is parsed as HTML
   assert.doesNotMatch(script, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/);
@@ -127,7 +142,7 @@ test('honest status on the page: no live number or live data claimed, SAMPLE lab
 
 test('privacy of the project presentation: no personal details, institution names or apologetic "student" framing in public files', () => {
   const FORBIDDEN = /scriet|khushi|iit madras|\bb\.?tech\b|\bstudents?\b|end-term|\bexams?\b|college|solo project|solo-maintained|my own|local prototype|hackathon prototype|unreleased prototype|\bprototype\b/i;
-  const files = ['README.md', 'DEVPOST.md', 'DEMO-SCRIPT.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', 'LICENSE', 'package.json', 'docs/index.html', 'docs/ARCHITECTURE.md', 'docs/OPERATIONS.md', 'docs/WORKERS.md', 'docs/DESIGN-RESEARCH.md', 'docs/robots.txt', 'docs/sitemap.xml', '.env.example', 'render.yaml'];
+  const files = ['README.md', 'DEVPOST.md', 'DEMO-SCRIPT.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', 'LICENSE', 'package.json', 'docs/index.html', 'docs/ARCHITECTURE.md', 'docs/OPERATIONS.md', 'docs/WORKERS.md', 'docs/DESIGN-RESEARCH.md', 'docs/CONVERSATION-RELAY.md', 'docs/SUBMISSION-CHECKLIST.md', 'docs/FIRST-CALL-CHECKLIST.md', 'docs/HINDI-REVIEW.md', 'docs/robots.txt', 'docs/sitemap.xml', '.env.example', 'render.yaml'];
   for (const f of files) {
     const hit = FORBIDDEN.exec(read(f));
     assert.equal(hit, null, `${f} contains "${hit?.[0]}"`);

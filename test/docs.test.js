@@ -17,14 +17,14 @@ const nodeLines = mermaid.split('\n').filter((l) => /\["|\[\("|\{\{"|\(\[?"/.tes
 test('architecture diagram: every service layer is labelled, and planned services are never marked implemented', () => {
   assert.match(mermaid, /IMPLEMENTED/);
   assert.match(mermaid, /PLANNED/);
-  const planned = ['Postgres', 'Redis', 'Object storage', 'Background workers', 'Landing page', 'Render web service'];
+  const planned = ['Postgres', 'Redis', 'Object storage', 'Background workers']; // the landing page left this list when it went live on GitHub Pages; the Render service left it when it was deployed (30 Dec 2026)
   for (const name of planned) {
     const line = mermaid.split('\n').find((l) => l.includes(name));
     assert.ok(line, `diagram has a node for ${name}`);
     assert.match(line, /PLANNED/, `${name} must be PLANNED`);
     assert.doesNotMatch(line, /IMPLEMENTED/, `${name} must not claim IMPLEMENTED`);
   }
-  for (const name of ['Edge:', 'Conversation state machine', 'JSON file store', 'Store interface', 'SMS summary', 'Structured JSON logs', 'dashboard']) {
+  for (const name of ['Edge:', 'Conversation state machine', 'JSON file store', 'Store interface', 'SMS summary', 'Structured JSON logs', 'dashboard', 'Landing page', 'Render web service']) {
     const line = mermaid.split('\n').find((l) => l.includes(name));
     assert.ok(line, `diagram has a node for ${name}`);
     assert.match(line, /IMPLEMENTED/, `${name} should be labelled IMPLEMENTED`);
@@ -42,8 +42,8 @@ test('README never claims a planned service is integrated or live', () => {
   assert.match(readme, /fake client/);
 });
 
-test('every document keeps the honest status: not yet deployed, not yet exercised on a live call, SAMPLE labelled', () => {
-  assert.match(readme, /Not yet deployed\. Not yet exercised on a live phone call/);
+test('every document keeps the honest status: deployed in SAMPLE mode with no number connected, not yet exercised on a live call, SAMPLE labelled', () => {
+  assert.match(readme, /Deployed on Render's free tier in SAMPLE mode \(30 Dec 2026\)\. No phone number connected\. Not yet exercised on a live phone call/);
   assert.match(readme, /SAMPLE data warning/);
   assert.match(read('SECURITY.md'), /local tests only/);
 });
@@ -102,19 +102,21 @@ test('the test count stated in the README, CHANGELOG (and the private RESUME-KIT
 
 // ----------------------------------------------------------------------------- Phase 5: SEO, ops docs, roles
 
-test('landing page SEO: description, Open Graph, Twitter card; canonical and og:url are TODO placeholders, never a made-up URL', () => {
+test('landing page SEO: description, Open Graph, Twitter card, and a canonical URL and og:url that are the real GitHub Pages address', () => {
   const html = read('docs/index.html');
   const head = html.slice(0, html.indexOf('</head>'));
+  const PAGE = 'https://devk-26.github.io/bharat-voice-sahayak/';
   assert.match(head, /<meta name="description" content="[^"]{80,}"/);
   for (const p of ['og:type', 'og:site_name', 'og:title', 'og:description']) assert.match(head, new RegExp(`<meta property="${p}" content="[^"]+"`), p);
   assert.match(head, /<meta name="twitter:card" content="summary">/);
   assert.match(head, /<meta name="twitter:title" content="[^"]+"/);
-  // the real address is unknown: the tags that need it exist only as commented-out TODOs
+  // the page is published, so canonical and og:url are live tags with the real address (no placeholder left anywhere)
   const live = head.replace(/<!--[\s\S]*?-->/g, '');
-  assert.doesNotMatch(live, /rel="canonical"/, 'a live canonical would point at an address that does not exist');
-  assert.doesNotMatch(live, /og:url|og:image|twitter:image/, 'no URL/image tags until a real address and a real image exist');
-  assert.match(head, /<!-- TODO: <link rel="canonical" href="https:\/\/\[TODO-DOMAIN\]\/"> -->/);
-  assert.match(head, /<!-- TODO: <meta property="og:url" content="https:\/\/\[TODO-DOMAIN\]\/"> -->/);
+  assert.ok(live.includes(`<link rel="canonical" href="${PAGE}">`), 'canonical link');
+  assert.ok(live.includes(`<meta property="og:url" content="${PAGE}">`), 'og:url');
+  assert.doesNotMatch(html, /TODO-DOMAIN/, 'no domain placeholder left');
+  // still no og:image / twitter:image: there is no real image, and none is invented
+  assert.doesNotMatch(live, /og:image|twitter:image/, 'no image tags until a real image exists');
   // the preview text must not overclaim either
   for (const m of head.matchAll(/(?:name="description"|og:description"|twitter:description") content="([^"]+)"/g)) assert.match(m[1], /SAMPLE/, m[1]);
 });
@@ -138,19 +140,20 @@ test('JSON-LD is valid, honest about status, and carries no rating, review, user
   for (const k of forbidden) assert.ok(!keys.includes(k), `JSON-LD must not contain "${k}"`);
 });
 
-test('robots.txt and sitemap.xml exist in docs/ with the domain clearly marked TODO (and no live Sitemap line pointing at it)', () => {
+test('robots.txt and sitemap.xml carry the real GitHub Pages address (Sitemap line stays commented: robots.txt is ignored under a project path)', () => {
   const robots = read('docs/robots.txt');
   assert.match(robots, /^User-agent: \*$/m);
-  assert.match(robots, /\[TODO-DOMAIN\]/);
-  assert.doesNotMatch(robots, /^Sitemap:/m, 'the Sitemap line stays commented out until the domain is real');
-  assert.match(robots, /^# Sitemap: https:\/\/\[TODO-DOMAIN\]\/sitemap\.xml$/m);
+  assert.doesNotMatch(robots, /TODO/, 'no placeholder left in robots.txt');
+  assert.match(robots, /live on GitHub Pages under a project path/);
+  assert.doesNotMatch(robots, /^Sitemap:/m, 'the Sitemap line stays commented out: crawlers ignore robots.txt below the host root');
+  assert.match(robots, /^# Sitemap: https:\/\/devk-26\.github\.io\/bharat-voice-sahayak\/sitemap\.xml$/m);
   assert.match(robots, /not a security control|Nothing here is a security control/);
   const map = read('docs/sitemap.xml');
   assert.match(map, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(map, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.equal([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].length, 1, 'a one-page site has one URL');
-  assert.match(map, /<loc>https:\/\/\[TODO-DOMAIN\]\/<\/loc>/);
-  assert.match(map, /TODO/);
+  assert.match(map, /<loc>https:\/\/devk-26\.github\.io\/bharat-voice-sahayak\/<\/loc>/);
+  assert.doesNotMatch(map, /TODO/);
   assert.doesNotMatch(map, /<lastmod>|<priority>|<changefreq>/, 'no invented metadata');
 });
 
@@ -160,14 +163,18 @@ test('docs/ARCHITECTURE.md: its diagram is identical to the README diagram, and 
   assert.equal(archDiagram, mermaid, 'ARCHITECTURE.md diagram drifted from README.md: copy it over');
   const rows = arch.split('\n').filter((l) => l.startsWith('| ') && /\*\*(IMPLEMENTED|PLANNED)/.test(l));
   assert.ok(rows.length >= 14, 'the implemented-vs-planned table is there');
-  for (const layer of ['Database (relational)', 'Cache', 'Object storage', 'Background workers', 'Hosting', 'CDN / landing page']) {
+  for (const layer of ['Database (relational)', 'Cache', 'Object storage', 'Background workers']) {
     const row = rows.find((l) => l.startsWith(`| ${layer} `));
     assert.ok(row, `row for ${layer}`);
     assert.match(row, /\*\*PLANNED/, `${layer} must be PLANNED`);
     assert.doesNotMatch(row, /\*\*IMPLEMENTED/, `${layer} must not claim IMPLEMENTED`);
   }
+  const cdn = rows.find((l) => l.startsWith('| CDN / landing page '));
+  assert.ok(cdn && /\*\*IMPLEMENTED/.test(cdn) && cdn.includes('https://devk-26.github.io/bharat-voice-sahayak/'), 'the landing page row is IMPLEMENTED and names the live URL');
+  const hosting = rows.find((l) => l.startsWith('| Hosting '));
+  assert.ok(hosting && /\*\*IMPLEMENTED/.test(hosting) && hosting.includes('https://bharat-voice-sahayak.onrender.com') && /SAMPLE mode/.test(hosting) && /no phone number is connected/i.test(hosting), 'the hosting row is IMPLEMENTED, names the deployed URL and says SAMPLE mode with no number');
   for (const layer of ['Web server', 'Database |', 'Edge protections', 'Roles']) assert.ok(rows.find((l) => l.startsWith(`| ${layer}`) || l.startsWith(`| ${layer.replace(' |', '')} |`)), layer);
-  assert.match(arch, /Not yet deployed\. Not yet exercised on a live phone call/);
+  assert.match(arch, /Deployed on Render's free tier in SAMPLE mode \(30 Dec 2026\)\. No phone number connected\. Not yet exercised on a live phone call/);
 });
 
 test('docs/WORKERS.md is design only: says nothing is built, every worker is PLANNED, and the SMS retry decision is explained', () => {
@@ -189,7 +196,8 @@ test('docs/WORKERS.md is design only: says nothing is built, every worker is PLA
 test('docs/OPERATIONS.md: all required runbook sections exist and every log event / env var it names exists in the code', () => {
   const ops = read('docs/OPERATIONS.md');
   for (const h of ['## 1. Deploy', '## 2. Environment', '## 3. Logs', '## 4. Backup and restore', '## 5. Uptime check', '## 6. Incident steps', '## 8. Demo data']) assert.ok(ops.includes(h), h);
-  assert.match(ops, /has not been deployed yet/);
+  assert.match(ops, /was deployed on Render's free tier on 30 Dec 2026 in\nSAMPLE mode/);
+  assert.match(ops, /has no phone number connected and has not taken a\nlive phone call/);
   const source = ['server.js', 'storage/index.js', 'logger.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   const logSection = ops.slice(ops.indexOf('## 3. Logs'), ops.indexOf('## 4. Backup'));
   const events = [...logSection.matchAll(/^\| ((?:`[a-z_]+`(?:, )?)+) \|/gm)].flatMap((m) => [...m[1].matchAll(/`([a-z_]+)`/g)].map((x) => x[1])).filter((e) => e !== 'event');

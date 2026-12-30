@@ -4,8 +4,60 @@ All notable changes to this project are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project is pre-release and has no tagged releases yet;
 version numbers match `package.json`.
 
-Everything below describes behaviour verified only by automated tests and `curl` on a development machine.
-Nothing has been deployed or exercised on a live phone call yet. All prices/AQI in demos are made-up SAMPLE data.
+Everything below describes behaviour verified only by automated tests and `curl` on a development machine, except the
+deployment recorded in the first entry. No real phone call or SMS has happened yet. All prices/AQI in demos are made-up SAMPLE data.
+
+## [Unreleased] - 2026-12-30: deployed on Render (SAMPLE mode, no number connected)
+
+The server was deployed on Render's free tier at https://bharat-voice-sahayak.onrender.com. `/health` returned
+`{"ok":true,"service":"bharat-voice-sahayak","dataMode":"sample","storage":"file","sms":"dry_run"}` and `/dashboard` returned 401
+without credentials. `PUBLIC_BASE_URL` and all `TWILIO_*` variables are still unset, no phone number is connected, no real call or
+SMS has happened and nobody has used it yet. The free instance sleeps when idle. Status wording only; no change to `src/`.
+Test count unchanged at 294.
+
+### Changed
+- Status lines updated from "not deployed" to "deployed on Render's free tier in SAMPLE mode, no phone number connected":
+  `docs/index.html` (hero line, Status section, link to the URL), `README.md` (status quote, Links table, Status, diagram node,
+  hosting row), `docs/ARCHITECTURE.md` (banner, identical diagram node, Hosting row), `docs/OPERATIONS.md`, `docs/SUBMISSION-CHECKLIST.md`,
+  `docs/FIRST-CALL-CHECKLIST.md`, `SECURITY.md`, `DEVPOST.md`, `DEMO-SCRIPT.md`.
+
+### Tests edited (assertions only; no test added or removed)
+- `test/docs.test.js`: the pinned status line now reads "Deployed on Render's free tier in SAMPLE mode (30 Dec 2026). No phone
+  number connected. Not yet exercised on a live phone call"; `Render web service` and the Hosting row are now required to be
+  IMPLEMENTED (and name the URL) instead of PLANNED; the OPERATIONS pin follows its new intro.
+- `test/landing.test.js`: the external-URL allowlist includes the deployed server's address.
+
+## [Unreleased] - 2026-12-30: submission-readiness pass
+
+Docs, landing page and deploy files only; no change to `src/`. Still verified by local tests only: nothing is deployed and no
+real call or SMS has happened. Test count unchanged at 294.
+
+### Changed
+- Landing page (`docs/index.html`) redesigned: wheat-paper and field-green palette with chilli red reserved for SAMPLE stamps,
+  serif display type, speaker-labelled transcripts, a who-calls table, the exact spoken lines (checked against the server by
+  `test/landing.test.js`), no gradients, blurred header, shadows, scroll reveals or icon cards. Status stated plainly: not
+  deployed, no number yet. Canonical link and `og:url` now carry https://devk-26.github.io/bharat-voice-sahayak/; `docs/sitemap.xml`
+  and `docs/robots.txt` updated; no `og:image` (none exists).
+- README: first screen reordered (what, who, status, a call, two-minute judge quickstart); badge alt text 280 to 294; the
+  landing-page section rewritten as live; the "published CDN-served landing page" removed from PLANNED; CDN row and diagram node
+  marked IMPLEMENTED (live on GitHub Pages) in README and `docs/ARCHITECTURE.md`.
+- `DEVPOST.md` rewritten as paste-ready text with a field map. `DEMO-SCRIPT.md` rewritten with a real-call cut and a simulated
+  fallback cut. `docs/OPERATIONS.md` section 9 now records Pages as live and holds a verify-after-change checklist.
+- `render.yaml` comments now match `src/config.js` (defaults, the must-set variables, Twilio timeout wording).
+  `.dockerignore` widened (`.env.*`, `docs`, `scripts`, `.github`).
+- `docs/CONVERSATION-RELAY.md`: a personal name replaced by "the maintainer".
+
+### Added
+- `docs/SUBMISSION-CHECKLIST.md`, `docs/FIRST-CALL-CHECKLIST.md`, `docs/HINDI-REVIEW.md` (every spoken line, flagged for a
+  native reader; no spoken line was changed), and a dated section in `docs/DESIGN-RESEARCH.md`.
+
+### Tests edited (assertions only; no test added or removed)
+- `test/docs.test.js`: the diagram test no longer expects the landing page node to be PLANNED; the SEO test now requires the live
+  canonical and `og:url` instead of TODO comments; the robots/sitemap test requires the real address; the ARCHITECTURE test
+  requires the CDN / landing page row to be IMPLEMENTED and to name the URL. These assertions were stale once the page was published.
+- `test/landing.test.js`: the URL allowlist includes the page's own address; the existing tests now also check that the
+  lines quoted in the page are lines the server says, and that the `npm test` count shown on the page is the real count;
+  the privacy file list includes the new docs and `docs/CONVERSATION-RELAY.md`.
 
 ## [0.4.0] - Phase 5: benchmark quality checklist (unreleased)
 

@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  TODO: [TODO-DOMAIN] is a placeholder. The landing page is not published yet, so there is no real address.
-  After publishing, replace it with the real host (the same one as the canonical link in index.html) and
-  remove this comment. Do not submit this file to a search engine while the placeholder is still in it.
-  The site is a single page, so there is exactly one URL. There is no last-modified entry: it would have to be kept up to date by hand.
+  The site is a single page, so there is exactly one URL (the same address as the canonical link in index.html).
+  There is no last-modified entry: it would have to be kept up to date by hand.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://[TODO-DOMAIN]/</loc>
+    <loc>https://devk-26.github.io/bharat-voice-sahayak/</loc>
   </url>
 </urlset>

@@ -1,15 +1,13 @@
 # robots.txt for the landing page (docs/index.html).
 #
-# TODO: the page is not published yet, so there is no real address. After publishing:
-#   1. replace [TODO-DOMAIN] below with the real host (for example your custom domain or <user>.github.io),
-#   2. uncomment the Sitemap line.
-#
-# Crawlers only read /robots.txt at the ROOT of a host. A GitHub Pages project page lives under
-# https://<user>.github.io/<repo>/, where this file is NOT at the root and is ignored; it takes effect with a
-# custom domain (or a <user>.github.io user site). Nothing here is a security control: do not rely on it to hide anything.
+# The page is live on GitHub Pages under a project path: https://devk-26.github.io/bharat-voice-sahayak/
+# Crawlers only read /robots.txt at the ROOT of a host (https://devk-26.github.io/robots.txt, which this project does not
+# control), so this copy is ignored there. It takes effect only if the page is ever served from its own domain or a
+# <user>.github.io user site. The sitemap is at https://devk-26.github.io/bharat-voice-sahayak/sitemap.xml and can be
+# submitted to a search engine directly. Nothing here is a security control: do not rely on it to hide anything.
 # The server's own routes (/dashboard, /api/*) are not part of this site and are protected by a login instead.
 
 User-agent: *
 Allow: /
 
-# Sitemap: https://[TODO-DOMAIN]/sitemap.xml
+# Sitemap: https://devk-26.github.io/bharat-voice-sahayak/sitemap.xml

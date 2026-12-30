@@ -1,9 +1,20 @@
+# The Dockerfile copies only package.json and src/, so none of this reaches the image; this file keeps it out of the build
+# context as well, in case the COPY lines are ever widened. Patterns are relative to the context root, so "data" below is
+# the runtime store directory, NOT src/data/ (the code: bharatdata.js, sample-data.js), which the image does need.
 .env
+.env.*
+**/.env
+**/.env.*
 .git
+.github
 data
 node_modules
 test
 test-helpers
+docs
+scripts
 *.log
+*.corrupt-*
 prompt-*.md
 private
+**/private

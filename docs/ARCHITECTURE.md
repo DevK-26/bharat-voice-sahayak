@@ -1,6 +1,6 @@
 # Architecture
 
-**Status: pre-release. Not yet deployed. Not yet exercised on a live phone call.** This page consolidates the architecture diagram, the
+**Status: pre-release. Deployed on Render's free tier in SAMPLE mode (30 Dec 2026). No phone number connected. Not yet exercised on a live phone call.** This page consolidates the architecture diagram, the
 request flow, the data model and an implemented-versus-planned table in one place. It does not add claims: the README is
 the status of record, and `test/docs.test.js` checks that the diagram below is **identical** to the README's and that no
 planned service is ever labelled implemented.
@@ -39,8 +39,8 @@ flowchart LR
 
     Browser(["Browser"]) --> Dash["/dashboard, /api/stats, /api/bookings.csv<br/>IMPLEMENTED"]
     Dash --> StoreIF
-    Pages["Landing page docs/index.html on GitHub Pages CDN<br/>PLANNED: page built, not published"] -.-> Browser
-    Render["Render web service<br/>PLANNED: render.yaml written, not deployed"] -.- server
+    Pages["Landing page docs/index.html on GitHub Pages CDN<br/>IMPLEMENTED: live at devk-26.github.io/bharat-voice-sahayak"] -.-> Browser
+    Render["Render web service<br/>IMPLEMENTED: deployed on free tier, SAMPLE mode, no phone number connected"] -.- server
 ```
 
 ## One call, end to end
@@ -81,9 +81,9 @@ The Postgres adapter and schema (`src/storage/`) mirror these three collections;
 | Data source | BharatData client with timeout; labelled SAMPLE fallback | **IMPLEMENTED** (stub-tested) | Live BharatData never queried |
 | Dashboard / API / CSV | `/dashboard`, `/api/stats`, `/api/bookings.csv`, one shared login | **IMPLEMENTED** | Fake-DOM tests, never a real browser |
 | Roles | admin (dashboard login) vs public; see [Roles](#roles) | **IMPLEMENTED** (minimal) | One shared login: no users, no per-user audit |
-| Tests / CI | `npm test` (node:test) incl. real-process e2e; `.github/workflows/ci.yml` | **IMPLEMENTED** (tests) / **PLANNED** (CI) | CI file is written but has never run on GitHub (repo not published) |
-| Hosting | `Dockerfile` + `render.yaml` | **PLANNED** | Never built or deployed |
-| CDN / landing page | `docs/index.html` (+ `robots.txt`, `sitemap.xml`) on GitHub Pages | **PLANNED** | Page built, not published; canonical/domain are `[TODO]` |
+| Tests / CI | `npm test` (node:test) incl. real-process e2e; `.github/workflows/ci.yml` | **IMPLEMENTED** (tests) / **PLANNED** (CI) | The CI workflow is written; whether it has run on GitHub has not been checked from this checkout |
+| Hosting | `Dockerfile` + `render.yaml`; deployed on Render's free tier at https://bharat-voice-sahayak.onrender.com | **IMPLEMENTED** (free tier, SAMPLE mode, deployed 30 Dec 2026) | `/health` checked. No phone number is connected and no real call has happened. The free instance sleeps when idle, and its disk is ephemeral |
+| CDN / landing page | `docs/index.html` (+ `robots.txt`, `sitemap.xml`) on GitHub Pages, published from `main` / `/docs` at https://devk-26.github.io/bharat-voice-sahayak/ | **IMPLEMENTED** (live on GitHub Pages) | Static page only. Canonical link, `og:url` and sitemap carry that address. No crawler, social-card preview or rich-results tool has been run against it, and `robots.txt` is ignored under a project path |
 | Monitoring | `/health` endpoint | **IMPLEMENTED** (endpoint) / **PLANNED** (monitor) | No external uptime monitor exists; no uptime figure is claimed |
 
 ## Roles

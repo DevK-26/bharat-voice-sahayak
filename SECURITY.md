@@ -2,7 +2,7 @@
 
 ## Project status
 
-Bharat Voice Sahayak is **pre-release**: the agent is complete, but it is not deployed yet and has not been exercised on
+Bharat Voice Sahayak is **pre-release**: the agent is complete and the server is deployed on Render's free tier in SAMPLE mode (30 Dec 2026), but no phone number is connected and it has not been exercised on
 live calls. There are no supported release versions yet; fixes go to the default branch.
 
 Access model: two roles, **public** and **admin** (one shared dashboard login), described in
@@ -22,7 +22,7 @@ Reports are acknowledged as maintainer time allows. There is no formal SLA.
 ## Known gaps (already documented, no need to report)
 
 Listed in the README's Security section. Phase 4 added signature validation, dashboard login, rate limiting and structured
-logging, but **all of it is verified by local tests only**: nothing has run against real Twilio traffic or a deployed host.
+logging, but **all of it is verified by local tests only**: nothing has run against real Twilio traffic, and the deployed host has only had a `/health` check and an unauthenticated `/dashboard` request (401).
 
 - Signature validation has never checked a request Twilio really sent; a `PUBLIC_BASE_URL` that differs from the console URL fails closed (403).
 - Validation, the dashboard login and rate limits are **off by default** when their environment variables are unset (a warning is logged). A deployment that forgets to set them is open.
