@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)](package.json)
-[![Tests: 294 passing (local run)](https://img.shields.io/badge/tests-294%20passing%20(local%20run)-brightgreen)](#tests)
+[![Tests: 325 passing (local run)](https://img.shields.io/badge/tests-325%20passing%20(local%20run)-brightgreen)](#tests)
 [![Dependencies: 0](https://img.shields.io/badge/npm%20dependencies-0-success)](package.json)
 [![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange)](#status)
 [![Demo data: SAMPLE](https://img.shields.io/badge/demo%20data-SAMPLE%20(labelled)-yellow)](#-sample-data-warning)
@@ -21,7 +21,7 @@ Hindi than read a dashboard. Built for the Twilio Voice AI Hackathon; the submis
 > **Status, plainly.** As of 30 Dec 2026 the server is **deployed on Render's free tier in SAMPLE mode**
 > (https://bharat-voice-sahayak.onrender.com; `/health` checked) but **no phone number is connected**: **no real phone call or SMS has
 > happened and nobody has used it yet.** The free instance sleeps when idle, so its first response can be slow. Every price and AQI in the demo is **made-up SAMPLE data**, announced as such on every answer. The landing page
-> and a simulated call are live on GitHub Pages: https://devk-26.github.io/bharat-voice-sahayak/
+> and a simulated call are live on GitHub Pages: https://devk-26.github.io/bharat-voice-sahayak/ . The page also has a **text simulation** you can type to (`POST /api/demo/turn`): the same conversation engine as a call, SAMPLE data, **not a call**; it works once this version is deployed to Render.
 
 ## A call, start to finish
 
@@ -102,7 +102,7 @@ A phone call is the interface almost everyone already has. (These are the situat
 | Voice agent: mandi prices, city AQI, callback booking, three spoken languages, caller memory, speech or keypad on every turn | Public phone line: connect a Twilio number to the deployed server; confirm request signatures and speech recognition on real calls |
 | SMS summaries through the Twilio REST API (dry run until credentials are set) | Live open data: connect BharatData (live mode is written and stub-tested) |
 | Authenticated dashboard, JSON and CSV export, structured logs, rate limits, request-signature validation | A real callback process behind the booking feature |
-| Automated suite with end-to-end runs of the real server; zero npm dependencies; landing page and simulated call published on GitHub Pages | More crops, mandis and cities; Marathi and Punjabi; recognition tuning from real call data |
+| Automated suite with end-to-end runs of the real server; zero npm dependencies; landing page and simulated call published on GitHub Pages; a browser text simulation of the same engine (SAMPLE data, not a call) | More crops, mandis and cities; Marathi and Punjabi; recognition tuning from real call data |
 
 What the evidence is today, stated plainly:
 
@@ -124,7 +124,7 @@ demo ke liye"), results carry `isSample: true`, and the source label is
 `SAMPLE data (demo only)`. The same label appears in the **SMS summary**
 (`[SAMPLE DATA - sirf demo ke liye, asli bhaav/AQI nahi hai]`), on the **dashboard**
 (a SAMPLE banner, SAMPLE tags on rows and a separate sample-vs-live counter) and in the
-**simulated call on the landing page**.
+**simulated call on the landing page** and in the **browser text simulation** (every reply is the engine's own, so it opens with the same SAMPLE notice).
 In `live` mode, if BharatData fails or has no matching row, the agent falls back to
 SAMPLE data and announces that live data was not available. If neither has the answer
 it says so and offers a retry. It never invents a value.
@@ -153,6 +153,7 @@ it says so and offers a retry. It never invents a value.
 | **Demo data** | `npm run seed` (`scripts/seed-demo.js`): "Demo Caller N" rows, SAMPLE answers and bookings; `--reset` / `--clear` touch demo rows only. | Tested locally; not a measurement of anything |
 | **Deploy prep** | `Dockerfile` (node:20-alpine, non-root), `render.yaml`. | **Not built or run on the dev machine.** The Render deployment (30 Dec 2026, SAMPLE mode) is recorded in the Hosting row below |
 | **Landing page** | `docs/index.html`: one self-contained page (inline CSS/JS, no external assets, light/dark, reduced-motion aware) with a who-calls table, the exact spoken lines, an architecture diagram and an interactive simulated call. The call lines are recorded from the real server and a test fails if they drift. | Contrast, structure and drift checked by tests; screenshots reviewed in headless Chromium; **not** tested on real devices or other browsers |
+| **Browser text demo** | `POST /api/demo/turn` (`src/demo.js`, wired in `src/server.js`): a visitor types, the server runs the **same `handleTurn()`** that answers `/voice` and returns the reply it would speak. The landing page widget ("Try it in your browser") calls it. In-memory sessions (10 min idle TTL, 500 cap, 300-character text cap, 4 KB body cap); **no store writes (no bookings, stats or caller memory), no SMS, no logging of what was typed**; a booking ends with the usual "no real callback" notice. SAMPLE answers carry the same spoken SAMPLE notice, date and source. | Tested locally, and clicked through in headless Chromium at 360 px against a local server. **A text simulation, not a call: no voice, no speech recognition, no phone number, no real call.** Not yet run against the deployed host, which must be redeployed to include this route; the free instance can take up to a minute to wake |
 | **Judge quickstart** | `npm run judge` (`scripts/judge-quickstart.js`): a scripted call against the real server with 12 checks on the product promises; `--json` prints the transcript the landing page embeds (`npm run sync:landing` refreshes it). | Passes locally; **not** a real phone call |
 
 ## Architecture
@@ -192,6 +193,8 @@ flowchart LR
 
     Browser(["Browser"]) --> Dash["/dashboard, /api/stats, /api/bookings.csv<br/>IMPLEMENTED"]
     Dash --> StoreIF
+    Browser -- "typed text" --> Demo["POST /api/demo/turn: browser text simulation, same engine, SAMPLE data,<br/>no store writes, no SMS, not a call<br/>IMPLEMENTED (needs this version deployed)"]
+    Demo --> Conv
     Pages["Landing page docs/index.html on GitHub Pages CDN<br/>IMPLEMENTED: live at devk-26.github.io/bharat-voice-sahayak"] -.-> Browser
     Render["Render web service<br/>IMPLEMENTED: deployed on free tier, SAMPLE mode, no phone number connected"] -.- server
 ```
@@ -304,7 +307,7 @@ do not present a seeded dashboard as real usage. Details in [docs/OPERATIONS.md]
 The landing page is **live** at https://devk-26.github.io/bharat-voice-sahayak/, published from `main` / `/docs`.
 `docs/index.html` is a single self-contained page: inline CSS and JS, system fonts, no external requests, light and dark
 themes, reduced-motion aware, laid out down to 360 px wide. It has a hero with a recorded sample call, an interactive
-**simulated** call, a who-calls table, the exact lines a caller hears, the rules the agent keeps, an architecture diagram,
+**simulated** call, a **"Try it in your browser"** text simulation of the same engine (SAMPLE data, not a call; it shows a patient "waking the server" state and falls back to the recorded call if the free server does not answer), a who-calls table, the exact lines a caller hears, the rules the agent keeps, an architecture diagram,
 the judge quickstart, a status section and an FAQ. Everything that looks like a number is SAMPLE data and labelled so.
 
 The simulated call is **recorded from the real server** (`npm run sync:landing` rewrites the embedded JSON from
@@ -337,6 +340,7 @@ that: it returns `200` TwiML that apologises and hangs up.
 | `GET /health` (also `HEAD`) | | `{ ok, service, dataMode, storage, sms }`. No secrets. `storage` is `file`, `memory` or `postgres`; `sms` is `configured` or `dry_run`. Exempt from rate limits and auth. |
 | `GET /api/stats` | Basic auth if configured. | JSON: `generatedAt`, `storage`, `totals` (calls, turnsLogged, uniqueCallers, returningCallers, bookings), `outcomes`, `intents`, `dataSources` (`sample` / `live`), `sampleShare` (0..1, `null` until an answer exists), `bookingsBySlot`, `sms`, `avgLatencyMs`, `last7Days` (7 UTC days, `{date, calls}`), `window` (`turnsLogged`, `capacity`, `truncated`), `recentCalls`, `recentBookings`. Numbers masked (`+XXXXXXXX3210`); names never included. `Cache-Control: no-store`. |
 | `GET /api/bookings.csv` | Basic auth if configured. | `text/csv` attachment. Columns: `id, time_utc, caller_masked, slot, status, data_mode, sample_flag, note`. `sample_flag` is `SAMPLE` (made while `DATA_MODE=sample`), `live-mode`, or `unknown` (stored before the mode was recorded). Every row says nobody phones the caller back. RFC 4180 quoting; cells starting with `= + - @` are neutralised against spreadsheet formula injection. |
+| `POST /api/demo/turn` | **Public** (no dashboard auth), API rate limiter, CORS `*` without credentials. JSON `{ "sessionId": string\|null, "text": string, "lang"?: string }`; `text` at most 300 characters (an empty string just opens the session), body at most 4 KB. A single typed digit is a keypress. `lang` only picks the language of a new session. | `200 { sessionId, replyText, action, lang, sample, dataMode }` where `replyText` and `action` (`gather` or `hangup`) come from the same conversation engine as `/voice`. Unknown, expired or ended sessions start a fresh call with the greeting under a new id. Bad input: `400 {"error": "invalid_json" \| "invalid_text" \| "text_too_long" \| "invalid_session" \| "invalid_lang" \| "body_too_large"}`. No store writes, no SMS, no text in logs. |
 | `GET /dashboard` | Basic auth if configured. | `200 text/html`. All data is written with `textContent` (no `innerHTML`); nonce-based CSP, `frame-ancestors 'none'`. |
 
 Other status codes you can see: `401` (+ `WWW-Authenticate: Basic`) wrong/missing dashboard credentials; `403
@@ -441,8 +445,8 @@ Read this before exposing the server publicly. Report vulnerabilities as describ
 | **Twilio request signature** (`X-Twilio-Signature`) | **Implemented.** HMAC-SHA1 over `PUBLIC_BASE_URL + path + query` followed by the sorted POST parameters (name immediately followed by value), base64, compared timing-safely. Enforced on `/voice`, `/voice/respond` and `/voice/status` when `TWILIO_AUTH_TOKEN` **and** an explicit `PUBLIC_BASE_URL` are set. Mismatch or missing header: `403`, logged as `signature_rejected` (no signature or token in the log). **Not configured: requests are allowed and a `signature_validation_disabled` warning is logged at start-up and on the first webhook** (local dev only; do not deploy like that). |
 | **Dashboard authentication** | **Implemented.** HTTP Basic with `DASHBOARD_USER` + `DASHBOARD_PASSWORD` on `/dashboard`, `/api/stats`, `/api/bookings.csv`; both fields compared timing-safely (hashed first, so lengths do not leak), `401` + `WWW-Authenticate`. **Not configured: open, with a `dashboard_auth_disabled` warning.** Only one variable set: `503` (fails closed). Basic auth sends the password on every request, so use HTTPS (Render provides it). One shared login, no roles. |
 | **Rate limiting** | **Implemented.** Per-IP token buckets: webhook (default burst 120, 30/s) and dashboard/API (burst 60, 2/s), env-tunable, `429` + `Retry-After`. `/health` is exempt. In-memory and per process: with several instances each has its own buckets (a shared limit would need Redis: PLANNED). Set `TRUST_PROXY=1` behind one proxy, or every visitor shares the proxy's bucket. Not verified behind Render. |
-| **Roles** | **Two, minimal and honest:** *public* (`/health`; webhooks, which still need a valid Twilio signature) and *admin* (the one shared dashboard login: read-only `/dashboard`, `/api/stats`, `/api/bookings.csv`). No sign-up, per-user accounts, role editing, write access or audit trail. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#roles); `test/e2e.test.js` checks the split against a real running server. |
-| Body size | `64 KB` cap on every POST, enforced from `Content-Length` and while streaming; `413`. Slow-body timeouts (15 s headers / 30 s request). |
+| **Roles** | **Two, minimal and honest:** *public* (`/health`; `POST /api/demo/turn`, the SAMPLE-data text demo that writes nothing; webhooks, which still need a valid Twilio signature) and *admin* (the one shared dashboard login: read-only `/dashboard`, `/api/stats`, `/api/bookings.csv`). No sign-up, per-user accounts, role editing, write access or audit trail. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#roles); `test/e2e.test.js` checks the split against a real running server. |
+| Body size | `64 KB` cap on every POST (`4 KB` on `POST /api/demo/turn`, which answers `400 body_too_large`), enforced from `Content-Length` and while streaming; `413`. Slow-body timeouts (15 s headers / 30 s request). |
 | Secrets | Environment-only; non-enumerable on the config object; never logged (the logger also redacts any field *named* token/secret/password/authorization/key/signature/sid); none in the repo. |
 | Logging | One JSON line per request on stdout (timestamp, route, status, intent, outcome, latencyMs, sample flag, language). Phone numbers masked to the last 4 digits; no bodies, speech text or headers. IP addresses appear only on security events. |
 | Dashboard rendering | `textContent` only, nonce-based CSP, `frame-ancestors 'none'`; checked against a fake DOM. Error pages are escaped and carry the same kind of CSP. |
@@ -575,6 +579,7 @@ Verified by `npm test` (automated; no network, no credentials):
 - languages: key completeness across hinglish/hindi/english, switching by key and by speech, end-to-end Hindi and English calls (text only);
 - storage: the interface contract, the Postgres adapter against a **fake client** (parameterized SQL, row mapping, fallbacks), and that the server runs on an async store;
 - end to end (`test/e2e.test.js`): the real `node src/server.js` process on an ephemeral port with a file store, a full call over HTTP with signed webhooks (greeting, mandi, AQI, booking, goodbye), TwiML structure checked by a small in-repo validator, SAMPLE labels, SMS counted as dry run, stats/CSV/dashboard/health, a real restart, the admin/public split, clean SIGTERM, and no secret or full number on stdout;
+- browser text demo (`test/demo.test.js`): greeting, SAMPLE mandi and AQI answers with date and source, a booking that persists nothing and sends no SMS, session continuity, TTL expiry and the session cap, input validation, no typed text in logs, the API rate-limit bucket, CORS;
 - demo seeder: labelled rows only, idempotent, `--reset`/`--clear` leave real rows untouched, corrupt files refused, and the real server serves a seeded file;
 - docs: the README and ARCHITECTURE diagrams are identical, planned services are never labelled implemented, SEO tags and JSON-LD claim no ratings or users, every log event named in the runbook exists in the code.
 
@@ -583,7 +588,7 @@ Also checked by hand: starting `npm start` with a temp `STORE_PATH`, driving it 
 **Not verified:** any real Twilio call (including whether Twilio's real signature matches ours, and en-IN/hi-IN speech and voice quality for the new languages); any real Postgres, Neon, Redis, Cloudinary or R2 service (none is integrated); behaviour behind Render's proxy; Twilio's hi-IN speech recognition with Hinglish/Devanagari input, and
 whether `hints` help; text-to-speech quality; a real SMS (the REST request shape is checked against the
 documented API, not against Twilio); BharatData live mode; the dashboard in a real browser (only its script against a fake DOM, plus static checks for external assets and `innerHTML`);
-the landing page on real devices and in browsers other than headless Chromium (it was reviewed there as screenshots plus a scripted click-through of the demo; contrast, structure, drift and external-asset checks run in `npm test`);
+the browser text demo against the deployed Render host (it has only been run against a local server) and its "waking the server" timeout against a real cold start; the landing page on real devices and in browsers other than headless Chromium (it was reviewed there as screenshots plus a scripted click-through of the demo; contrast, structure, drift and external-asset checks run in `npm test`);
 `docker build` and `render.yaml` (neither has been run on the dev machine); whether Twilio accepts the TwiML (the in-repo validator checks structure, not Twilio's rules); the SEO tags in any crawler, social-card preview or rich-results tool; the runbook's incident steps (no incident has ever happened) and Render-specific advice (read, not operated).
 
 ## Tests
@@ -592,7 +597,7 @@ the landing page on real devices and in browsers other than headless Chromium (i
 npm test
 ```
 
-294 tests across 28 files using the built-in `node:test` runner; no network, no credentials. Some tests listen on a loopback port or start the real server process (`test/e2e.test.js`, `test/process.test.js`, `test/seed.test.js`), and the store and seed tests write only under the OS temp directory. There is no Playwright or other browser test: that would add dependencies, and the browser pages are covered by fake-DOM tests only.
+325 tests across 29 files using the built-in `node:test` runner; no network, no credentials. Some tests listen on a loopback port or start the real server process (`test/e2e.test.js`, `test/process.test.js`, `test/seed.test.js`), and the store and seed tests write only under the OS temp directory. There is no Playwright or other browser test: that would add dependencies, and the browser pages are covered by fake-DOM tests only.
 (Update the badge at the top of this file if the count changes.)
 
 ## Roadmap

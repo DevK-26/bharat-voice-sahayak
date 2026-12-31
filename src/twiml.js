@@ -4,8 +4,14 @@ import { t } from './i18n.js';
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
 
+// Characters XML 1.0 cannot carry at all, escaped or not: C0 controls other than tab/newline/CR, U+FFFE/U+FFFF, and
+// unpaired UTF-16 surrogates. One of these in a reply (say, from a data source) would make Twilio reject the whole
+// document, so the caller would hear its generic error instead of the answer. They are dropped, never replaced.
+const XML_INVALID = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
 export function escapeXml(value) {
   return String(value ?? '')
+    .replace(XML_INVALID, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

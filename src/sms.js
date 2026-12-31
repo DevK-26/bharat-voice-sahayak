@@ -11,7 +11,7 @@
 
 import { signatureEnforced } from './config.js';
 import { SAMPLE_SOURCE_LABEL } from './data/sample-data.js';
-import { SLOTS, speakDate } from './conversation.js';
+import { SLOTS, speakDate, spokenPlace } from './conversation.js';
 import { normalizePhone } from './store.js';
 
 const SMS_TIMEOUT_MS = 5000;
@@ -55,7 +55,7 @@ export function buildSummary(payload) {
   const source = r.source ?? (r.isSample ? SAMPLE_SOURCE_LABEL : '');
 
   if (payload.type === 'mandi') {
-    const where = [r.mandi, r.state].filter(Boolean).join(', ') || payload.cityDisplay;
+    const where = spokenPlace(r.mandi, r.state) || payload.cityDisplay;
     const range =
       Number.isFinite(r.minPrice) && Number.isFinite(r.maxPrice) ? ` Kam se kam Rs ${r.minPrice}, zyada se zyada Rs ${r.maxPrice}.` : '';
     return (

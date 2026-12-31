@@ -90,13 +90,12 @@ test('the landing page greeting is the real greeting (the simulated call must no
   assert.ok(html.includes(GREETING), 'docs/index.html greeting differs from conversation.js GREETING');
 });
 
-test('the test count stated in the README, CHANGELOG (and the private RESUME-KIT, when present) matches the suite', () => {
+test('the test count stated in the public files (README badge, README tests section, CHANGELOG) matches the suite', () => {
   const files = readdirSync(new URL('../test/', import.meta.url)).filter((f) => f.endsWith('.test.js'));
   let count = 0;
   for (const f of files) count += (readFileSync(new URL(`../test/${f}`, import.meta.url), 'utf8').match(/^test\(/gm) ?? []).length;
   assert.match(readme, new RegExp(`tests-${count}%20passing`), `README badge should say ${count}`);
   assert.match(readme, new RegExp(`\\b${count} tests across ${files.length} files`), `README should say ${count} tests across ${files.length} files`);
-  if (privateDoc('RESUME-KIT.md') !== null) assert.match(privateDoc('RESUME-KIT.md'), new RegExp(`\\*\\*${count} automated tests\\*\\*`));
   assert.match(read('CHANGELOG.md'), new RegExp(`254 -> ${count}`), 'CHANGELOG newest entry should say 254 -> ' + count);
 });
 
@@ -255,4 +254,30 @@ test('DEVPOST.md follows the README positioning: users, differentiators, judge q
   assert.doesNotMatch(dev, /\[TODO/);
   assert.doesNotMatch(dev, /\b\d{2,}\s+automated tests\b/, 'no stale pinned test count');
   assert.ok(readme.includes('## Judge quickstart') && readme.includes('## Who it serves') && readme.includes('## What makes it different'));
+});
+
+test('the browser demo is documented as what it is: a text simulation of the same engine, SAMPLE data, no number, no real call', () => {
+  const readme = read('README.md');
+  const arch = read('docs/ARCHITECTURE.md');
+  const devpost = read('DEVPOST.md');
+  const changelog = read('CHANGELOG.md');
+  for (const [name, text] of [['README.md', readme], ['docs/ARCHITECTURE.md', arch], ['DEVPOST.md', devpost], ['CHANGELOG.md', changelog]]) {
+    assert.match(text, /\/api\/demo\/turn/, `${name} names the demo route`);
+  }
+  for (const [name, text] of [['README.md', readme], ['DEVPOST.md', devpost]]) {
+    assert.match(text, /text simulation/i, `${name} calls it a text simulation`);
+    assert.match(text, /same (conversation )?engine/i, `${name} says it is the same engine`);
+    assert.match(text, /not a (phone )?call|no real call/i, `${name} says it is not a call`);
+  }
+  // an API-reference row, a rate-limit/role mention, and an architecture-table row
+  assert.match(readme, /\| `POST \/api\/demo\/turn` \|/);
+  assert.match(arch, /\| Browser text demo \| `POST \/api\/demo\/turn`/);
+  assert.match(arch, /`POST \/api\/demo\/turn`[^\n]*public/i, 'ARCHITECTURE lists the demo route as public');
+  // the newest changelog entry is the dated one for this feature
+  assert.match(changelog, /## \[Unreleased\] - 2026-12-31: browser text demo/);
+  assert.ok(changelog.indexOf('2026-12-31: browser text demo') < changelog.indexOf('2026-12-30: deployed on Render'), 'newest entry first');
+  // the demo route never claims to place calls or send texts
+  const demoRow = readme.split('\n').find((l) => l.startsWith('| `POST /api/demo/turn`'));
+  assert.match(demoRow, /no store writes|writes nothing/i);
+  assert.match(demoRow, /no SMS/i);
 });

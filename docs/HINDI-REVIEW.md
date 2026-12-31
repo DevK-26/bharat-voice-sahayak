@@ -1,6 +1,10 @@
 # Hindi and Hinglish review notes (for a native reader)
 
 Every line a caller can hear, with what it is for and whether it sounds natural. **No spoken line has been rewritten.**
+The one change since this review was written (31 Dec 2026) is in code, not wording: the place in a price answer is now built by
+`spokenPlace` in `src/conversation.js`, which leaves out the state when it only repeats the mandi name, so the Delhi onion row is
+spoken "Delhi mandi mein" instead of "Delhi, Delhi mandi mein" (K32). The SMS summary (S1) uses the same helper, so its place
+reads "Delhi" rather than "Delhi, Delhi". Every line below still reads as written, and native review is still pending.
 This is a list of questions for a native Hindi speaker (ideally one who has used a bank or government phone menu), not a
 set of corrections. A suggestion below is a starting point for that reviewer, not an answer.
 
@@ -21,8 +25,8 @@ Several tests quote these lines.
    `DEFAULT_LANG=hindi` (Devanagari) and re-listen. Choose `TWILIO_VOICE` on the first call, by ear.
 2. **Gender of the speaker.** "bata sakta hoon", "andaaza nahi laga sakta" are masculine. If the chosen voice is female the
    caller hears a mismatch. See rows K10, K28 and K29.
-3. **"Uttar Pradesh mandi mein"** (K32). The state is spoken as part of the mandi name. For the Delhi onion row the caller
-   hears "Delhi, Delhi mandi mein".
+3. **"Uttar Pradesh mandi mein"** (K32). The state is spoken as part of the mandi name ("Meerut, Uttar Pradesh mandi mein").
+   The duplicate for the Delhi onion row ("Delhi, Delhi mandi mein") is fixed in code as of 31 Dec 2026, in the spoken answer and in the SMS; the word order is still open.
 4. **"shoonya dabaiye"** (K1). Is "zero" more natural than "shoonya" for the caller?
 5. **"Aam bhaav"** for the modal price (K34). "Aam" also means mango and "ordinary". Is there a plainer farmer's word?
 6. **Numbers and times read aloud** ("2350", "09:00 baje") are handed to the voice as digits. Whether it says them in Hindi,
@@ -71,7 +75,7 @@ Format: key in `src/i18n.js`. Hindi (Devanagari) lines are shown only where they
 
 | # | What | Example of what is spoken | Note |
 |---|---|---|---|
-| K32 | `where` = mandi + state | "Meerut, Uttar Pradesh mandi mein"; for the Delhi onion row, "Delhi, Delhi mandi mein" | **FIX?** The state sounds like part of the mandi's name, and a state that repeats the city is said twice. Try the mandi name, then the state after it ("Meerut mandi, Uttar Pradesh mein"), and say it once when they match. The SMS has the same "Delhi, Delhi" |
+| K32 | `where` = mandi + state | "Meerut, Uttar Pradesh mandi mein"; the Delhi onion row was "Delhi, Delhi mandi mein" before 31 Dec 2026 and is now "Delhi mandi mein" | **FIX?** The state sounds like part of the mandi's name. Try the mandi name, then the state after it ("Meerut mandi, Uttar Pradesh mein"). **Duplication fixed 31 Dec 2026 in the spoken answer only:** a state that repeats the mandi name, or that the mandi name already contains, is now said once (all three languages; word order untouched, so this row stays open for the native reviewer). The SMS text still builds its place the old way and says "Delhi, Delhi" |
 | K33 | `date_format` | "1 December 2026" (Hindi: "1 दिसंबर 2026"), then a trailing "ka" in `mandi_head` | **CHECK.** The month stays English in Hinglish, which is probably fine, but "1 December 2026 ka." leaves the sentence hanging. Alternative: "1 December 2026 ko ... ka bhaav". Also "2026" read as a number, not digits? Unknown |
 | K34 | modal price wording ("Aam bhaav") | "Aam bhaav 2450 rupaye prati quintal hai." | **FIX?** The modal price is the price at which most trades happened. "Aam" can mean "common" or "mango". Is there a farmer's phrase for it ("ausat", "zyadatar isi bhaav par")? "Prati quintal" is formal; many say "quintal" or "per quintal" |
 | K35 | `date_time` | "1 December 2026, 09:00 baje" | **CHECK.** A 24-hour clock read as "09:00" may come out as "nine zero zero" or "zero nine". "Subah 9 baje" is what people say |
@@ -122,7 +126,7 @@ say "dhaan" for paddy and "chawal" for milled rice (the code treats them as sepa
 ## Typos
 
 **None found.** Every key in all three languages was read. No clear typo was fixed in this pass, so the spoken strings are
-exactly as they were. The inconsistencies above (for example "Kaun se shehar" against "किस शहर", and "Delhi, Delhi") are
+exactly as they were. The inconsistencies above (for example "Kaun se shehar" against "किस शहर") are
 choices for the reviewer, not typos.
 
 ## Suggested review order for the reviewer

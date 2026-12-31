@@ -7,6 +7,45 @@ version numbers match `package.json`.
 Everything below describes behaviour verified only by automated tests and `curl` on a development machine, except the
 deployment recorded in the first entry. No real phone call or SMS has happened yet. All prices/AQI in demos are made-up SAMPLE data.
 
+## [Unreleased] - 2026-12-31: browser text demo
+
+A visitor can now type to the real conversation engine from the landing page. It is a **text simulation** of the engine that
+answers phone calls, on SAMPLE data. It is **not a call**: no phone number is connected, no real call or SMS has happened and
+nobody has used it yet. The route exists in this checkout only: the Render instance deployed on 2026-12-30 runs the earlier
+version, so the widget on the published page falls back to its message pointing at the recorded sample call until the server is
+redeployed. Tests: 294 -> 325 (new file `test/demo.test.js`; 254 -> 325 since the 0.4.0 count above).
+
+### Added
+- `POST /api/demo/turn` (`src/server.js`, sessions in `src/demo.js`). Request `{ sessionId, text, lang? }`, response
+  `{ sessionId, replyText, action, lang, sample, dataMode }`. `replyText` and `action` come from the same `handleTurn()` as `/voice`;
+  nothing is duplicated or canned. Route kind `api`: it uses the existing API rate limiter, is public (not dashboard-protected) and
+  answers CORS (`*`, no credentials, preflight included) so the GitHub Pages page can call it. No new environment variable.
+- Sessions are in memory only: 10 minute idle TTL, at most 500 live (least recently used dropped first), random ids. An unknown,
+  expired or ended session starts a fresh call with the greeting. A single typed digit is treated as a keypress.
+- Demo turns write nothing (no bookings, call log, stats or caller memory) and send no SMS; a booking ends with the existing
+  no-real-callback notice. Input is validated: non-JSON, wrong types, text over 300 characters or a body over 4 KB give a clean
+  `400 {"error": "<code>"}`. What was typed is never logged.
+- Landing page: a "Try it in your browser" section (`docs/index.html`): a small chat widget in vanilla JS, keyboard accessible, laid
+  out down to 360 px, reduced-motion aware. Nothing is sent until the visitor presses Start. A patient "waking the server" state, a
+  75 second timeout, and a fallback message pointing at the recorded sample call on the page. Later sections renumbered 03 to 09.
+- Docs: README, DEVPOST, `docs/ARCHITECTURE.md` (route row, public role, identical diagram node) and the landing Status and FAQ text.
+
+### Fixed
+- `escapeXml` (`src/twiml.js`) now drops characters XML 1.0 cannot carry (C0 controls except tab, newline and carriage return;
+  U+FFFE and U+FFFF; unpaired surrogates), so a stray control character in a reply can no longer make the TwiML invalid.
+- A spoken price answer no longer says a place twice ("Delhi, Delhi mandi mein"): the state is left out when it repeats the mandi
+  name or the mandi name already contains it (`spokenPlace` in `src/conversation.js`, all three languages). The SMS summary
+  (`buildSummary` in `src/sms.js`) uses the same helper, so it says "pyaaz ka bhaav, Delhi, data date ..." too. No spoken or SMS line was
+  reworded; `docs/HINDI-REVIEW.md` records the change.
+
+### Tests
+- Docs test: the test count is now pinned only in public files (README badge, README tests section, CHANGELOG); it no longer reads the
+  git-ignored `private/` folder, so `npm test` passes on a fresh clone and in CI.
+- New: `test/demo.test.js` (21 tests), two SMS place tests in `test/sms.test.js`, plus tests in `twiml`, `i18n`, `landing` and `docs` for the control-character fix, the place
+  de-duplication, the new section (honest copy, patient timeout, fallback, no request on page load) and a hype-vocabulary guard.
+- `docs/index.html` shows the new `npm test` count. Not run: the widget against the deployed Render host, real devices.
+  Run in headless Chromium at 360 px against a local server.
+
 ## [Unreleased] - 2026-12-30: deployed on Render (SAMPLE mode, no number connected)
 
 The server was deployed on Render's free tier at https://bharat-voice-sahayak.onrender.com. `/health` returned

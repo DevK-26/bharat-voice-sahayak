@@ -39,6 +39,8 @@ flowchart LR
 
     Browser(["Browser"]) --> Dash["/dashboard, /api/stats, /api/bookings.csv<br/>IMPLEMENTED"]
     Dash --> StoreIF
+    Browser -- "typed text" --> Demo["POST /api/demo/turn: browser text simulation, same engine, SAMPLE data,<br/>no store writes, no SMS, not a call<br/>IMPLEMENTED (needs this version deployed)"]
+    Demo --> Conv
     Pages["Landing page docs/index.html on GitHub Pages CDN<br/>IMPLEMENTED: live at devk-26.github.io/bharat-voice-sahayak"] -.-> Browser
     Render["Render web service<br/>IMPLEMENTED: deployed on free tier, SAMPLE mode, no phone number connected"] -.- server
 ```
@@ -80,6 +82,7 @@ The Postgres adapter and schema (`src/storage/`) mirror these three collections;
 | SMS | Twilio REST via `fetch`; dry run unless all three Twilio values are set | **IMPLEMENTED** (mock-tested) | No real SMS ever sent; no retry on failure |
 | Data source | BharatData client with timeout; labelled SAMPLE fallback | **IMPLEMENTED** (stub-tested) | Live BharatData never queried |
 | Dashboard / API / CSV | `/dashboard`, `/api/stats`, `/api/bookings.csv`, one shared login | **IMPLEMENTED** | Fake-DOM tests, never a real browser |
+| Browser text demo | `POST /api/demo/turn` (public, API rate limiter, CORS for the landing page) runs the same `handleTurn()` as `/voice` on typed text; sessions are in memory only (10 min idle TTL, 500 cap), nothing is written to the store, no SMS is sent, input and body size are capped | **IMPLEMENTED** (needs this version deployed to Render; the free instance sleeps, so the first reply can take up to a minute) | A text simulation, not a call: no voice, no speech recognition, no real number. Tested locally and in headless Chromium at 360 px against a local server; not yet run against the deployed host |
 | Roles | admin (dashboard login) vs public; see [Roles](#roles) | **IMPLEMENTED** (minimal) | One shared login: no users, no per-user audit |
 | Tests / CI | `npm test` (node:test) incl. real-process e2e; `.github/workflows/ci.yml` | **IMPLEMENTED** (tests) / **PLANNED** (CI) | The CI workflow is written; whether it has run on GitHub has not been checked from this checkout |
 | Hosting | `Dockerfile` + `render.yaml`; deployed on Render's free tier at https://bharat-voice-sahayak.onrender.com | **IMPLEMENTED** (free tier, SAMPLE mode, deployed 30 Dec 2026) | `/health` checked. No phone number is connected and no real call has happened. The free instance sleeps when idle, and its disk is ephemeral |
@@ -92,7 +95,7 @@ There are two, and only two, because that is all the product needs:
 
 | Role | How you become one | Can use |
 |---|---|---|
-| **Public** | Nothing. Anyone who can reach the server | `GET/HEAD /health`. Webhooks `POST /voice*` are reachable by anyone but accepted only with a valid Twilio signature (when enforced) |
+| **Public** | Nothing. Anyone who can reach the server | `GET/HEAD /health`. `POST /api/demo/turn`, the browser text demo (SAMPLE data, nothing stored, no SMS). Webhooks `POST /voice*` are reachable by anyone but accepted only with a valid Twilio signature (when enforced) |
 | **Admin** | The shared HTTP Basic login (`DASHBOARD_USER` + `DASHBOARD_PASSWORD`) | `GET /dashboard`, `GET /api/stats`, `GET /api/bookings.csv` (read-only) |
 
 There is no sign-up, no per-user accounts, no role editing, no write access through the dashboard and no audit trail:

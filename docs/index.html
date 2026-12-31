@@ -212,6 +212,27 @@ section.paper{background:var(--bg2);border-block:1px solid var(--line)}
 .look li::before{content:counter(l);font:700 .9rem var(--mono);color:var(--ink)}
 .look li b{color:var(--ink)}
 
+/* try it in the browser: the same sim frame, plus a typed input */
+.try{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--s7);align-items:start}
+.try-chat{height:380px}
+.try-form{border-top:1px solid var(--line);padding:var(--s4);background:var(--bg2)}
+.try-form label{display:block;font-size:.8125rem;color:var(--muted);margin-bottom:var(--s2)}
+.try-row{display:flex;gap:var(--s2)}
+.try-input{flex:1 1 auto;min-width:0;min-height:48px;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r2);padding:0 var(--s3);font:inherit;font-size:1rem}
+.try-input:disabled{opacity:.6}
+.try-row .btn{width:auto;flex:none;min-height:48px}
+.try-row .btn:disabled,.try-start:disabled,.try-form .chip:disabled{opacity:.55;cursor:not-allowed}
+.try-form .chips{margin-top:var(--s3)}
+.sim .try-start{width:auto;margin:var(--s3) var(--s4) 0}
+.try-note{margin:var(--s3) var(--s4) var(--s4);font-size:.8125rem;color:var(--muted)}
+.try-note a{color:var(--brand)}
+.status-dot.wait{background:var(--signal)}
+@media (prefers-reduced-motion:no-preference){.status-dot.wait{animation:wait-pulse 1.4s ease-in-out infinite}}
+@keyframes wait-pulse{50%{opacity:.25}}
+.isnt{margin:var(--s4) 0 0;padding:0;list-style:none;display:grid;gap:var(--s3)}
+.isnt li{padding-top:var(--s3);border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+.isnt li b{color:var(--ink)}
+
 /* rules */
 .rules{list-style:none;margin:0;padding:0;counter-reset:r;border-top:1px solid var(--line)}
 .rules>li{counter-increment:r;display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--s4);padding:var(--s5) 0;border-bottom:1px solid var(--line)}
@@ -290,7 +311,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:980px){
   nav.links{display:none}
-  .hero-grid,.demo,.qs,.arch,.sec,.edges,.status{grid-template-columns:minmax(0,1fr)}
+  .hero-grid,.demo,.try,.qs,.arch,.sec,.edges,.status{grid-template-columns:minmax(0,1fr)}
   .sec{gap:var(--s4)}
   .hero-grid{gap:var(--s7)}
   .moments>div{grid-template-columns:minmax(0,1fr);gap:var(--s2)}
@@ -309,6 +330,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
   .hero{padding-top:var(--s6)}
   .log-body{min-height:560px}
   .chat{height:420px}
+  .try-chat{height:360px}
   .hdr-actions .btn{display:none}
   .btn{width:100%}
   .cta{flex-direction:column}
@@ -327,6 +349,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
     </a>
     <nav class="links" aria-label="Sections">
       <a href="#demo">Hear a call</a>
+      <a href="#try">Try it</a>
       <a href="#who">Who calls</a>
       <a href="#call">The call</a>
       <a href="#why">Rules</a>
@@ -408,10 +431,53 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
   </div>
 </section>
 
+<!-- ============================================================ TRY IT -->
+<section id="try" aria-labelledby="h-try">
+  <div class="wrap sec">
+    <div class="idx">02 &middot; Try it in your browser</div>
+    <div>
+      <div class="sec-head">
+        <h2 id="h-try">Try it in your browser.</h2>
+        <p class="lead">Type to the same conversation engine that answers phone calls. Your text goes to the deployed server, which runs the engine and sends back what it would say. It is a text simulation, not a call: no phone number is connected yet, and every price and AQI value is SAMPLE data.</p>
+      </div>
+      <div class="try">
+        <div class="sim">
+          <div class="sim-head">
+            <span class="badge">Text simulation &middot; SAMPLE data</span>
+            <span id="tryState" role="status"><i class="status-dot"></i>not started</span>
+          </div>
+          <div class="chat try-chat" id="tryLog" role="log" aria-live="polite" aria-label="Browser demo conversation" tabindex="0"><div class="b sys">Press Start to begin. Nothing has been sent to the server yet.</div></div>
+          <button type="button" class="btn sm try-start" id="tryStart">Start the text simulation</button>
+          <p class="try-note" id="tryNote">The free server sleeps when nobody is using it, so the first reply can take up to a minute while it wakes up. Nothing is sent until you press Start.</p>
+          <form class="try-form" id="tryForm" novalidate>
+            <label for="tryInput">Type what the caller would say, or a single key number</label>
+            <div class="try-row">
+              <input class="try-input" id="tryInput" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" disabled>
+              <button type="submit" class="btn sm" id="trySend" aria-label="Send to the demo" disabled>Send</button>
+            </div>
+            <div class="chips" id="tryChips"></div>
+          </form>
+        </div>
+        <div>
+          <h3>What this is, and what it is not</h3>
+          <ul class="isnt">
+            <li><b>It is the real engine.</b> The reply to each message comes from the same <code>handleTurn</code> code that answers <code>/voice</code>. Only the transport differs: typed text here, speech or keypad on a call.</li>
+            <li><b>It is not a call.</b> No phone rings and no voice is heard, so this cannot show how the Hindi voice sounds. It also cannot show whether speech recognition copes with a noisy line: that needs a real call, and none has been made.</li>
+            <li><b>The data is SAMPLE.</b> A few made-up rows with a fixed date. The reply says so, then gives the date and source.</li>
+            <li><b>Callbacks are not real.</b> Ask for one and you hear that nobody will phone back. Nothing is saved and no text message is sent.</li>
+            <li><b>Your text is not kept.</b> It is not stored or written to logs. The server remembers only where the conversation is up to, in memory, for ten minutes. Please do not type personal details.</li>
+          </ul>
+          <noscript><p class="cap"><strong>This needs JavaScript.</strong> The recorded sample call above works the same way as <code>npm run judge</code> in a terminal.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============================================================ WHO -->
 <section id="who" aria-labelledby="h-who">
   <div class="wrap sec">
-    <div class="idx">02 &middot; Who calls</div>
+    <div class="idx">03 &middot; Who calls</div>
     <div>
       <div class="sec-head">
         <h2 id="h-who">Three questions it was built to answer.</h2>
@@ -446,7 +512,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 <!-- ============================================================ THE CALL -->
 <section class="paper" id="call" aria-labelledby="h-call">
   <div class="wrap sec">
-    <div class="idx">03 &middot; The call</div>
+    <div class="idx">04 &middot; The call</div>
     <div>
       <div class="sec-head">
         <h2 id="h-call">Exactly what the caller hears.</h2>
@@ -517,7 +583,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 <!-- ============================================================ RULES -->
 <section id="why" aria-labelledby="h-why">
   <div class="wrap sec">
-    <div class="idx">04 &middot; Rules</div>
+    <div class="idx">05 &middot; Rules</div>
     <div>
       <div class="sec-head">
         <h2 id="h-why">Four rules it does not break.</h2>
@@ -573,7 +639,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 <!-- ============================================================ ARCHITECTURE -->
 <section class="paper" id="architecture" aria-labelledby="h-arch">
   <div class="wrap sec">
-    <div class="idx">05 &middot; How it is built</div>
+    <div class="idx">06 &middot; How it is built</div>
     <div>
       <div class="sec-head">
         <h2 id="h-arch">State rides in the URL, so any instance can answer any turn.</h2>
@@ -675,7 +741,7 @@ footer .fine{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var
 <!-- ============================================================ CHECK YOURSELF -->
 <section id="check" aria-labelledby="h-check">
   <div class="wrap sec">
-    <div class="idx">06 &middot; Check it</div>
+    <div class="idx">07 &middot; Check it</div>
     <div>
       <div class="sec-head">
         <h2 id="h-check">See it work in about a second.</h2>
@@ -706,8 +772,8 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
           <div class="term">
             <div class="term-bar"><span>terminal</span><button class="copy" type="button" data-copy="npm test" aria-label="Copy command: npm test">Copy</button></div>
 <pre><span class="p">$</span> npm test
-ℹ tests 294
-ℹ pass 294
+ℹ tests 325
+ℹ pass 325
 ℹ fail 0</pre>
           </div>
           <p class="cap" style="margin-top:var(--s4)">Output abridged. This exercises the webhook logic only: no phone, speech recognition or text-to-speech is involved. The suite runs against stubs and a loopback server, not against Twilio.</p>
@@ -720,7 +786,7 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
 <!-- ============================================================ STATUS -->
 <section class="paper" id="status" aria-labelledby="h-status">
   <div class="wrap sec">
-    <div class="idx">07 &middot; Status</div>
+    <div class="idx">08 &middot; Status</div>
     <div>
       <div class="sec-head">
         <h2 id="h-status">What is built, and what is not.</h2>
@@ -733,6 +799,7 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
             <li><b>Voice agent.</b> Mandi prices, city AQI, callback booking, three spoken languages, caller memory, speech or keypad on every turn.</li>
             <li><b>SMS summaries.</b> Twilio REST integration; a dry run until credentials are set.</li>
             <li><b>Operations.</b> Authenticated dashboard, JSON and CSV export, structured logs, rate limits, request-signature validation.</li>
+            <li><b>Browser text simulation.</b> <code>POST /api/demo/turn</code> runs the same conversation engine as a call, on SAMPLE data, with no store writes and no SMS. It is not a phone call.</li>
             <li><b>Quality.</b> An automated suite with end-to-end runs of the real server, and zero npm dependencies.</li>
           </ul>
         </div>
@@ -754,14 +821,14 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
 <!-- ============================================================ FAQ -->
 <section id="faq" aria-labelledby="h-faq">
   <div class="wrap sec">
-    <div class="idx">08 &middot; Questions</div>
+    <div class="idx">09 &middot; Questions</div>
     <div>
       <div class="sec-head">
         <h2 id="h-faq">Plain answers.</h2>
       </div>
       <div class="faq">
         <details><summary>Are these real prices?</summary><p>Not in the demo. Demo answers come from a few made-up rows with a fixed date, and the agent says so out loud. The design reads BharatData government open data; the live mode is written but has not been run against the service yet.</p></details>
-        <details><summary>Can I call it right now?</summary><p>Not yet. No number is connected. A number goes live for judging, and this page will show it then. Until then, use the simulated call above, or run <code>npm run judge</code> to watch the real server handle a whole call.</p></details>
+        <details><summary>Can I call it right now?</summary><p>Not yet. No number is connected. A number goes live for judging, and this page will show it then. Until then, use the recorded sample call or the text simulation above, or run <code>npm run judge</code> to watch the real server handle a whole call.</p></details>
         <details><summary>What if it does not understand me?</summary><p>It asks again, and every question can be answered with the keypad instead. After two failed attempts it ends the call politely rather than looping.</p></details>
         <details><summary>What happens when there is no data for my question?</summary><p>The agent says it could not find an answer and offers to try again. It never fills the gap with an estimate.</p></details>
         <details><summary>Does it store my number?</summary><p>Only to recognise you next time and to record callback requests. Numbers are masked in logs, the dashboard and exports. Speech transcripts and message bodies are not stored.</p></details>
@@ -781,7 +848,7 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
         <strong style="color:var(--ink);font-family:var(--serif);font-size:1.1rem">Bharat Voice Sahayak</strong>
         <p style="margin-top:var(--s2)">A Hindi and Hinglish voice agent that turns open government data into a phone call.</p>
       </div>
-      <div><h2>On this page</h2><ul><li><a href="#demo">Hear a call</a></li><li><a href="#architecture">How it is built</a></li><li><a href="#check">Check it</a></li><li><a href="#status">Status</a></li></ul></div>
+      <div><h2>On this page</h2><ul><li><a href="#demo">Hear a call</a></li><li><a href="#try">Try it in your browser</a></li><li><a href="#architecture">How it is built</a></li><li><a href="#check">Check it</a></li><li><a href="#status">Status</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/DevK-26/bharat-voice-sahayak">Source code</a></li><li><a href="https://opensource.org/license/mit">MIT license</a></li></ul></div>
     </div>
     <p class="fine">Built for the Twilio Voice AI Hackathon. Not affiliated with or endorsed by Twilio. All prices and AQI values on this page are made-up sample data.</p>
@@ -1104,6 +1171,174 @@ AGENT: Dhyan dijiye, yeh SAMPLE data hai ... 1 December 2026 ka. ...
     start();
   } else {
     chat.appendChild(el('div', 'b sys', 'The demo data failed to load. Run `npm run judge` to see the same call in a terminal.'));
+  }
+
+  /* ------------------------------ browser demo: the real engine, over HTTP */
+  // A text simulation: it POSTs what the visitor typed to the deployed server, which runs the same handleTurn() that
+  // answers phone calls. Nothing is sent until the visitor presses Start (the free server may be asleep), the server
+  // gets a long patient timeout, and every failure points back at the recorded sample call above. All text is inserted
+  // with textContent.
+  var DEMO_URL = 'https://bharat-voice-sahayak.onrender.com/api/demo/turn';
+  var WAKE_HINT_MS = 3500;   // after this long without a reply, say the server is waking
+  var WAKE_LONG_MS = 25000;  // and again, once, much later
+  var TIMEOUT_MS = 75000;    // a cold start of the free tier is up to about a minute; give up a little after that
+  var tryLog = document.getElementById('tryLog');
+  var tryState = document.getElementById('tryState');
+  var tryStart = document.getElementById('tryStart');
+  var tryNote = document.getElementById('tryNote');
+  var tryForm = document.getElementById('tryForm');
+  var tryInput = document.getElementById('tryInput');
+  var trySend = document.getElementById('trySend');
+  var tryChips = document.getElementById('tryChips');
+  var TRY_CHIPS = [
+    ['Meerut mein gehun ka bhaav', 'Meerut mein gehun ka bhaav'],
+    ['दिल्ली का AQI', 'दिल्ली का AQI'],
+    ['Patna mein chawal ka bhaav', 'Patna mein chawal ka bhaav'],
+    ['Press 3', '3'],
+    ['Press 0', '0']
+  ];
+  var trySession = null, tryBusy = false, tryLive = false, tryRun = 0;
+
+  function trySetState(label, mode) {
+    tryState.textContent = '';
+    tryState.appendChild(el('i', 'status-dot' + (mode ? ' ' + mode : '')));
+    tryState.appendChild(document.createTextNode(label));
+  }
+  function tryLine(kind, who, text, sample) {
+    var d = el('div', 'b ' + kind);
+    if (who) {
+      var w = el('span', 'meta', who);
+      if (sample) w.appendChild(el('span', 'tag', 'SAMPLE'));
+      d.appendChild(w);
+    }
+    var body = el('span', '', text);
+    if (hasDevanagari(text)) body.setAttribute('lang', 'hi');
+    d.appendChild(body);
+    tryLog.appendChild(d);
+    tryLog.scrollTop = tryLog.scrollHeight;
+    return d;
+  }
+  // The same pointer every failure gives: the page already holds a recorded call from the same engine.
+  function tryFallback(message) {
+    var d = el('div', 'b sys');
+    d.appendChild(document.createTextNode(message + ' The recorded sample call under '));
+    var a = el('a', '', '“Take the call yourself”');
+    a.setAttribute('href', '#demo');
+    d.appendChild(a);
+    d.appendChild(document.createTextNode(' shows what this engine says, and ' ));
+    d.appendChild(el('code', '', 'npm run judge'));
+    d.appendChild(document.createTextNode(' prints it in a terminal.'));
+    tryLog.appendChild(d);
+    tryLog.scrollTop = tryLog.scrollHeight;
+  }
+  function trySetBusy(on) {
+    tryBusy = on;
+    tryLog.setAttribute('aria-busy', String(on));
+    var off = on || !tryLive;
+    tryInput.disabled = off;
+    trySend.disabled = off;
+    tryChips.querySelectorAll('button').forEach(function (b) { b.disabled = off; });
+    tryStart.disabled = on;
+  }
+
+  // One request/response. Resolves { ok, data } or { ok: false, reason, retryAfter }.
+  function tryRequest(text) {
+    var ctl = new AbortController();
+    var timers = [];
+    var done = false;
+    function finish() { done = true; timers.forEach(clearTimeout); }
+    timers.push(setTimeout(function () { if (!done) trySetState('waking the server…', 'wait'); }, WAKE_HINT_MS));
+    timers.push(setTimeout(function () { if (!done) trySetState('still waking the server, thank you for waiting', 'wait'); }, WAKE_LONG_MS));
+    timers.push(setTimeout(function () { ctl.abort(); }, TIMEOUT_MS));
+    return fetch(DEMO_URL, {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: trySession, text: text }),
+      signal: ctl.signal
+    }).then(function (res) {
+      var retry = Number(res.headers.get('Retry-After')) || 0;
+      return res.json().then(function (data) { return { res: res, data: data, retry: retry }; }, function () { return { res: res, data: null, retry: retry }; });
+    }).then(function (r) {
+      finish();
+      if (r.res.status === 429) return { ok: false, reason: 'rate', retry: r.retry };
+      if (!r.res.ok || !r.data || typeof r.data.replyText !== 'string' || typeof r.data.sessionId !== 'string') return { ok: false, reason: 'server' };
+      return { ok: true, data: r.data };
+    }, function (err) {
+      finish();
+      return { ok: false, reason: err && err.name === 'AbortError' ? 'timeout' : 'network' };
+    });
+  }
+
+  async function tryTurn(text, isStart) {
+    if (tryBusy) return;
+    if (typeof fetch !== 'function' || typeof AbortController !== 'function') {
+      tryFallback('This browser cannot run the text simulation.');
+      return;
+    }
+    var id = ++tryRun;
+    var sent = trySession;
+    trySetBusy(true);
+    trySetState('sending…', 'wait');
+    if (!isStart) { tryLine('caller', 'Caller (typed)', text); tryInput.value = ''; }
+    var out = await tryRequest(text);
+    if (id !== tryRun) return;
+    if (!out.ok) {
+      tryLive = !isStart && tryLive; // a failed start leaves nothing to type into; a failed turn can be retried
+      trySetState(out.reason === 'timeout' ? 'no answer in time' : 'not reached', '');
+      if (out.reason === 'timeout') tryFallback('The server did not answer within about a minute and a quarter.');
+      else if (out.reason === 'rate') tryFallback('Too many requests from this connection' + (out.retry ? '; wait ' + out.retry + ' seconds' : '') + '.');
+      else if (out.reason === 'network') tryFallback('The server could not be reached from this page.');
+      else tryFallback('The server did not run the demo.');
+      trySetBusy(false);
+      tryStart.textContent = tryLive ? 'Start over' : 'Try again';
+      return;
+    }
+    var d = out.data;
+    if (sent && d.sessionId !== sent) tryLine('sys', '', 'The earlier conversation had ended or expired, so this is a new one. Your last message was not answered: type it again.');
+    trySession = d.sessionId;
+    tryLine('agent', 'Sahayak', d.replyText, SAMPLE_RE.test(d.replyText));
+    if (d.action === 'hangup') {
+      tryLive = false;
+      trySession = null;
+      tryLine('sys', '', 'The simulated call has ended.');
+      trySetState('call ended', '');
+      trySetBusy(false);
+      tryStart.textContent = 'Start a new simulated call';
+      tryStart.focus({ preventScroll: true });
+      return;
+    }
+    tryLive = true;
+    trySetState('connected', 'on');
+    trySetBusy(false);
+    tryStart.textContent = 'Start over';
+    tryInput.focus({ preventScroll: true });
+  }
+
+  if (tryStart) {
+    TRY_CHIPS.forEach(function (c) {
+      var b = el('button', 'chip', c[0]);
+      b.type = 'button';
+      b.disabled = true;
+      b.addEventListener('click', function () { tryTurn(c[1], false); });
+      tryChips.appendChild(b);
+    });
+    tryStart.addEventListener('click', function () {
+      if (tryBusy) return;
+      tryRun += 1;
+      trySession = null;
+      tryLive = false;
+      tryLog.textContent = '';
+      tryLine('sys', '', 'Text simulation of the engine that answers calls. No call is made; the data is SAMPLE.');
+      tryTurn('', true);
+    });
+    tryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = tryInput.value.trim();
+      if (text && tryLive) tryTurn(text, false);
+    });
   }
 })();
 </script>

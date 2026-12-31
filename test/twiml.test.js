@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildActionUrl, escapeXml, parseStateFromQuery, sayGather, sayHangup } from '../src/twiml.js';
 import { sanitizeState } from '../src/conversation.js';
+import { checkTwiml } from '../test-helpers/twiml-check.js';
 
 test('escapeXml escapes all five XML special characters', () => {
   assert.equal(escapeXml(`<a href="x" t='y'>&</a>`), '&lt;a href=&quot;x&quot; t=&apos;y&apos;&gt;&amp;&lt;/a&gt;');
@@ -47,4 +48,32 @@ test('buildActionUrl encodes state and parseStateFromQuery round-trips it', () =
 test('parseStateFromQuery defaults to await_intent when step is missing', () => {
   const state = parseStateFromQuery(new URLSearchParams(''));
   assert.equal(state.step, 'await_intent');
+});
+
+// XML 1.0 allows only #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF].
+const XML_INVALID = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+test('escapeXml strips characters XML 1.0 cannot carry, and keeps tab, newline, carriage return and real text', () => {
+  const control = Array.from({ length: 32 }, (_, i) => String.fromCharCode(i)).join('');
+  const cleaned = escapeXml(`a${control}b`);
+  assert.equal(cleaned, 'a\t\n\rb', 'only tab, newline and CR survive of the C0 controls');
+  assert.equal(escapeXml('x\u0000y\u0007z\u001Bw\u000B\u000C'), 'xyzw');
+  assert.equal(escapeXml('a\uFFFEb\uFFFFc'), 'abc', 'non-characters are not legal XML either');
+  assert.equal(escapeXml('lone \uD83D high and \uDE00 low'), 'lone  high and  low', 'unpaired surrogates are dropped');
+  assert.equal(escapeXml('दिल्ली 😀 \u0085 \u00A0'), 'दिल्ली 😀 \u0085 \u00A0', 'Devanagari, a valid surrogate pair and C1/NBSP are untouched');
+  assert.equal(escapeXml('<\u0000script>'), '&lt;script&gt;', 'stripping happens before escaping and cannot reassemble markup');
+  assert.equal(escapeXml('&\u0001amp;'), '&amp;amp;');
+});
+
+test('a stray control character in a reply, a URL, a voice or a hint never makes the TwiML invalid', () => {
+  const dirty = 'Meerut\u0000 mein\u0008 gehun\u001F ka bhaav\uFFFE';
+  const gather = sayGather({ text: dirty, actionUrl: 'https://x.test/voice/respond?step=a\u0003b', language: 'hi-IN\u0000', voice: 'Polly\u0001', noInputText: 'koi\u0002 jawab', hints: ['gehun\u0004', 'tamatar'] });
+  const hangup = sayHangup({ text: dirty });
+  for (const xml of [gather, hangup]) {
+    assert.doesNotMatch(xml, XML_INVALID);
+    checkTwiml(xml);
+  }
+  assert.match(gather, /<Say voice="Polly" language="hi-IN">Meerut mein gehun ka bhaav<\/Say>/);
+  assert.match(gather, /<Gather input="speech dtmf" language="hi-IN"/);
+  assert.match(gather, /action="https:\/\/x\.test\/voice\/respond\?step=ab"/);
 });

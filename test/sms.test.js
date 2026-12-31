@@ -157,6 +157,21 @@ test('summary: live answers carry no SAMPLE label but keep date and source', () 
   assert.match(text, /BharatData/);
 });
 
+test('summary: a place is said once when the state repeats the mandi ("Delhi", not "Delhi, Delhi"); other places keep their state', () => {
+  const delhi = buildSummary({ ...sampleMandi, cropHindi: 'pyaaz', cityDisplay: 'Delhi', result: { ...sampleMandi.result, mandi: 'Delhi', state: 'Delhi' } });
+  assert.match(delhi, /pyaaz ka bhaav, Delhi, data date 1 December 2026\./);
+  assert.doesNotMatch(delhi, /Delhi, Delhi/);
+  const azadpur = buildSummary({ ...sampleMandi, result: { ...sampleMandi.result, mandi: 'Azadpur, Delhi', state: 'Delhi' } });
+  assert.match(azadpur, /ka bhaav, Azadpur, Delhi, data date/);
+  assert.doesNotMatch(azadpur, /Delhi, Delhi/);
+  assert.match(buildSummary(sampleMandi), /gehun ka bhaav, Meerut, Uttar Pradesh, data date/, 'unchanged when the state adds information');
+});
+
+test('summary: with no mandi or state the place falls back to the name the caller used', () => {
+  const text = buildSummary({ ...sampleMandi, cityDisplay: 'Meerut', result: { ...sampleMandi.result, mandi: undefined, state: undefined } });
+  assert.match(text, /ka bhaav, Meerut, data date/);
+});
+
 test('summary: AQI (SAMPLE) and booking, in Hinglish', () => {
   const aqi = buildSummary(sampleAqi);
   assert.match(aqi, /SAMPLE DATA/);

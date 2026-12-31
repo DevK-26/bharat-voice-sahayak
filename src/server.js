@@ -6,6 +6,8 @@
 //   3. webhook only: read the body (64 KB cap -> 413), then validate X-Twilio-Signature (when enforced) -> 403
 //   4. dashboard/stats/CSV only: Basic auth (when configured)      -> 401 / 503
 //   5. the route itself
+// POST /api/demo/turn (the browser demo, src/demo.js) is an `api` route: it shares the API rate limiter, is public (no dashboard
+// auth) and answers CORS for the landing page. It runs the same handleTurn() as /voice but records nothing and sends nothing.
 // Any unexpected error ends in a fallback: webhooks get a spoken apology + hangup (HTTP 200, valid TwiML), browser
 // routes get a friendly HTML page, API routes a generic JSON 500. Nothing internal ever leaks.
 //
@@ -19,6 +21,7 @@ import { createDataClient } from './data/bharatdata.js';
 import { SPEECH_HINTS, handleTurn, initialState } from './conversation.js';
 import { dashboardCsp, renderDashboard, renderErrorPage } from './dashboard.js';
 import { normalizeLang, speechLocale, t } from './i18n.js';
+import { DEMO_MAX_BODY_BYTES, DEMO_MAX_TEXT_CHARS, createDemoSessions } from './demo.js';
 import { createLogger } from './logger.js';
 import { createRateLimiter } from './ratelimit.js';
 import { DASHBOARD_REALM, checkBasicAuth, clientIp, validateTwilioSignature } from './security.js';
@@ -35,16 +38,16 @@ const MEMORY_LOOKUP_TIMEOUT_MS = 1500; // caller-memory lookup must never stall 
 class BodyTooLarge extends Error {}
 class BodyAborted extends Error {}
 
-function readBody(req) {
+function readBody(req, limit = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const declared = Number(req.headers['content-length']);
     let size = 0;
-    let tooLarge = Number.isFinite(declared) && declared > MAX_BODY_BYTES;
+    let tooLarge = Number.isFinite(declared) && declared > limit;
     const chunks = [];
     if (tooLarge) reject(new BodyTooLarge());
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY_BYTES && !tooLarge) {
+      if (size > limit && !tooLarge) {
         tooLarge = true;
         chunks.length = 0;
         reject(new BodyTooLarge());
@@ -73,8 +76,21 @@ const ROUTES = {
   'GET /dashboard': ['dashboard', 'page'],
   'GET /api/stats': ['api_stats', 'api'],
   'GET /api/bookings.csv': ['api_bookings_csv', 'api'],
+  'POST /api/demo/turn': ['demo_turn', 'api'],
+  'OPTIONS /api/demo/turn': ['demo_preflight', 'api'],
 };
 const PROTECTED = new Set(['dashboard', 'api_stats', 'api_bookings_csv']);
+
+// The landing page (GitHub Pages) calls the demo route from another origin. The route is public, uses no cookies or
+// credentials and returns only SAMPLE-mode demo text, so any origin may read it. No other route gets these headers.
+const DEMO_ROUTES = new Set(['demo_turn', 'demo_preflight']);
+const DEMO_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Expose-Headers': 'Retry-After',
+  'Access-Control-Max-Age': '600',
+};
 
 const withTimeout = (promise, ms, fallback) =>
   new Promise((resolve) => {
@@ -85,12 +101,13 @@ const withTimeout = (promise, ms, fallback) =>
     );
   });
 
-export function createServer({ config = defaultConfig, dataClient, store, smsSender, logger, clock = () => performance.now(), limiterNow } = {}) {
+export function createServer({ config = defaultConfig, dataClient, store, smsSender, logger, clock = () => performance.now(), limiterNow, demo = {} } = {}) {
   const log = logger ?? createLogger();
   const client = dataClient ?? createDataClient({ config });
   const db = store ?? createStore({ path: config.storePath, logger: log });
   const sms = smsSender ?? createSmsSender({ config, logger: log });
   const pending = new Set(); // in-flight SMS sends and turn recordings
+  const demoSessions = createDemoSessions(demo); // browser demo only; never touches `db` or `sms`
 
   const signatureOn = signatureEnforced(config);
   const authMode = dashboardAuthMode(config);
@@ -349,6 +366,66 @@ export function createServer({ config = defaultConfig, dataClient, store, smsSen
         };
       }
 
+      case 'demo_preflight':
+        return { status: 204, type: 'text/plain; charset=utf-8', body: '' };
+
+      case 'demo_turn': {
+        let raw;
+        try {
+          raw = await readBody(req, DEMO_MAX_BODY_BYTES);
+        } catch (err) {
+          if (!(err instanceof BodyTooLarge)) throw err;
+          meta.outcome = 'payload_too_large';
+          return errorOut(req, pathname, kind, 400, 'body_too_large', '', '', { Connection: 'close' });
+        }
+        let body;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          body = null;
+        }
+        // Reject by field, with a short machine code and never an echo of what was sent.
+        const reject = (code) => {
+          meta.outcome = 'bad_request';
+          return errorOut(req, pathname, kind, 400, code, '', '');
+        };
+        if (!body || typeof body !== 'object' || Array.isArray(body)) return reject('invalid_json');
+        const { sessionId, text, lang } = body;
+        if (typeof text !== 'string') return reject('invalid_text');
+        if (text.length > DEMO_MAX_TEXT_CHARS) return reject('text_too_long');
+        if (sessionId != null && typeof sessionId !== 'string') return reject('invalid_session');
+        if (lang != null && typeof lang !== 'string') return reject('invalid_lang');
+
+        // Same engine as /voice. A single typed digit is a keypress ("press one"), anything else is speech.
+        const input = /^\s*\d\s*$/.test(text) ? { digits: text.trim() } : { utterance: text };
+        const live = demoSessions.get(sessionId);
+        let id = sessionId;
+        let turn;
+        if (live) {
+          turn = await handleTurn({ state: live.state, ...input, dataClient: client, defaultLang: live.defaultLang });
+        } else {
+          // Unknown, expired or missing session: a fresh call. Whatever was typed is not answered; the greeting is.
+          const defaultLang = normalizeLang(lang) ?? config.defaultLang;
+          turn = await handleTurn({ state: initialState(), dataClient: client, defaultLang });
+          id = demoSessions.create({ state: turn.state, defaultLang });
+        }
+        if (turn.action === 'hangup') demoSessions.end(id);
+        else if (live) demoSessions.update(id, turn.state);
+        noteTurn(meta, turn, null); // intent, outcome, sample, lang only: never the text
+        return json(
+          200,
+          {
+            sessionId: id,
+            replyText: turn.replyText,
+            action: turn.action,
+            lang: turn.lang,
+            sample: config.dataMode !== 'live' || turn.event?.dataSource === 'sample',
+            dataMode: config.dataMode,
+          },
+          { 'Cache-Control': 'no-store' },
+        );
+      }
+
       case 'voice': {
         const startedAt = clock();
         const from = normalizePhone(form.get('From'));
@@ -424,6 +501,7 @@ export function createServer({ config = defaultConfig, dataClient, store, smsSen
       meta.error = typeof err?.code === 'string' ? err.code.slice(0, 40) : 'unhandled';
       out = fallback(req);
     }
+    if (DEMO_ROUTES.has(meta.route)) out = { ...out, headers: { ...DEMO_CORS, ...out.headers } }; // errors and 429s too, so the page can read them
     try {
       res.writeHead(out.status, {
         'Content-Type': out.type,
@@ -451,6 +529,7 @@ export function createServer({ config = defaultConfig, dataClient, store, smsSen
     while (pending.size > 0) await Promise.allSettled([...pending]);
   };
   server.smsIdle = server.idle; // older name, kept for existing tests
+  server.demoSessionCount = () => demoSessions.size; // tests
   server.store = db;
   server.log = log;
   return server;

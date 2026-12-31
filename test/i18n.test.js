@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AQI_TEXT, LANGS, MONTHS, STRINGS, nameOf, normalizeLang, speechLocale, t } from '../src/i18n.js';
-import { GREETING, handleTurn, initialState, sanitizeState, speakDate } from '../src/conversation.js';
+import { GREETING, handleTurn, initialState, sanitizeState, speakDate, spokenPlace } from '../src/conversation.js';
 import { createDataClient } from '../src/data/bharatdata.js';
 import { buildConfig } from '../src/config.js';
 import { buildActionUrl, parseStateFromQuery } from '../src/twiml.js';
@@ -217,5 +217,59 @@ test('DEFAULT_LANG=hindi end to end: Devanagari greeting, language="hi-IN", no l
     assert.match(a.xml, /दिल्ली का AQI 245 है/);
   } finally {
     await app.stop();
+  }
+});
+
+// The place in a price answer is "<mandi>, <state>". When the state only repeats what the mandi name already says
+// (the sample Delhi row has mandi "Delhi", state "Delhi"), it is spoken once.
+const askPrice = async (lang, row) => {
+  const dataClient = { getMandiPrice: async () => ({ found: true, isSample: true, crop: 'onion', minPrice: 1, maxPrice: 3, modalPrice: 2, date: '2026-12-01', source: 'SAMPLE data (demo only)', ...row }) };
+  return handleTurn({ state: { ...initialState(), step: 'await_intent', lang }, utterance: 'Delhi pyaaz', dataClient });
+};
+
+test('spokenPlace says a place once when the state repeats the mandi, and keeps both when they differ', () => {
+  assert.equal(spokenPlace('Delhi', 'Delhi'), 'Delhi');
+  assert.equal(spokenPlace('delhi', 'DELHI'), 'delhi', 'case does not matter');
+  assert.equal(spokenPlace('  Delhi ', 'Delhi.'), 'Delhi', 'spacing and punctuation do not matter');
+  assert.equal(spokenPlace('Azadpur, Delhi', 'Delhi'), 'Azadpur, Delhi', 'the mandi name already contains the state');
+  assert.equal(spokenPlace('Delhi (Azadpur)', 'Delhi'), 'Delhi (Azadpur)');
+  assert.equal(spokenPlace('दिल्ली', 'दिल्ली'), 'दिल्ली');
+  assert.equal(spokenPlace('Meerut', 'Uttar Pradesh'), 'Meerut, Uttar Pradesh', 'different places are untouched');
+  assert.equal(spokenPlace('Mandi', 'Himachal Pradesh'), 'Mandi, Himachal Pradesh');
+  assert.equal(spokenPlace('Newark', 'New'), 'Newark, New', 'a word inside another word is not a repeat');
+  assert.equal(spokenPlace('Agra', ''), 'Agra');
+  assert.equal(spokenPlace('', 'Uttar Pradesh'), 'Uttar Pradesh');
+  assert.equal(spokenPlace(undefined, undefined), '');
+});
+
+test('hinglish price answer: "Delhi mandi mein", not "Delhi, Delhi mandi mein"; other places keep their state', async () => {
+  const same = await askPrice('hinglish', { mandi: 'Delhi', state: 'Delhi' });
+  assert.match(same.replyText, /bhaav, Delhi mandi mein, 1 December 2026 ka\./);
+  assert.doesNotMatch(same.replyText, /Delhi, Delhi/);
+  const other = await askPrice('hinglish', { mandi: 'Meerut', state: 'Uttar Pradesh' });
+  assert.match(other.replyText, /Meerut, Uttar Pradesh mandi mein/, 'unchanged when the state adds information');
+});
+
+test('english price answer: "in Delhi mandi", not "in Delhi, Delhi mandi"', async () => {
+  const same = await askPrice('english', { mandi: 'Delhi', state: 'Delhi' });
+  assert.match(same.replyText, /price, in Delhi mandi, as of 1 December 2026\./);
+  assert.doesNotMatch(same.replyText, /Delhi, Delhi/);
+  const other = await askPrice('english', { mandi: 'Meerut', state: 'Uttar Pradesh' });
+  assert.match(other.replyText, /in Meerut, Uttar Pradesh mandi, as of/);
+});
+
+test('hindi price answer says the place once too, and its wording is untouched', async () => {
+  const same = await askPrice('hindi', { mandi: 'Delhi', state: 'Delhi' });
+  assert.match(same.replyText, /का भाव, Delhi मंडी में, 1 दिसंबर 2026 का।/);
+  assert.doesNotMatch(same.replyText, /Delhi, Delhi/);
+  const other = await askPrice('hindi', { mandi: 'Meerut', state: 'Uttar Pradesh' });
+  assert.match(other.replyText, /Meerut, Uttar Pradesh मंडी में/);
+});
+
+test('the real sample Delhi onion row is spoken once in all three languages', async () => {
+  for (const [lang, said] of [['hinglish', /Delhi mandi mein/], ['english', /in Delhi mandi/], ['hindi', /Delhi मंडी में/]]) {
+    const turn = await handleTurn({ state: { ...initialState(), step: 'await_intent', lang }, utterance: 'Delhi mein pyaaz ka bhaav', dataClient: client });
+    assert.match(turn.replyText, said, lang);
+    assert.doesNotMatch(turn.replyText, /Delhi, Delhi/, lang);
   }
 });

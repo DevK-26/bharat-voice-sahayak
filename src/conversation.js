@@ -197,10 +197,24 @@ function sampleNotice(result, lang) {
   return `${live}${t(lang, 'sample_notice')}`;
 }
 
+/**
+ * "<mandi>, <state>" as spoken in a price answer. The state is dropped when it only repeats the mandi name (the sample
+ * Delhi row has mandi "Delhi" and state "Delhi", which used to be said "Delhi, Delhi mandi mein"), or when the mandi name
+ * already contains it ("Azadpur, Delhi"). Matching is on whole words, ignoring case, spacing and punctuation.
+ */
+export function spokenPlace(mandi, state) {
+  const m = String(mandi ?? '').trim();
+  const s = String(state ?? '').trim();
+  if (!m || !s) return m || s;
+  const ns = normalizeText(s);
+  if (!ns || padded(normalizeText(m)).includes(padded(ns))) return m;
+  return `${m}, ${s}`;
+}
+
 function mandiAnswer(result, cropKey, lang) {
   const parts = [];
   if (result.isSample) parts.push(sampleNotice(result, lang));
-  const where = [result.mandi, result.state].filter(Boolean).join(', ');
+  const where = spokenPlace(result.mandi, result.state);
   parts.push(t(lang, 'mandi_head', { crop: nameOf(lang, 'crop', cropKey), where, date: speakDate(result.date, lang) }));
   const { minPrice, maxPrice, modalPrice } = result;
   if (Number.isFinite(minPrice) && Number.isFinite(maxPrice)) parts.push(t(lang, 'mandi_range', { min: minPrice, max: maxPrice }));

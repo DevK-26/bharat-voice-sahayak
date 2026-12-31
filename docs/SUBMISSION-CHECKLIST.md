@@ -109,7 +109,7 @@ Paste from [../DEVPOST.md](../DEVPOST.md); its first table maps each section to 
 |---|---|---|
 | 7.1 | `npm test` and `npm run judge` pass on the pushed commit (also look at the CI result on GitHub if the workflow runs) | you |
 | 7.2 | Landing page, repository, video and Devpost project all open from a private window and from a phone on mobile data | you |
-| 7.3 | README, landing page and DEVPOST agree on status. The test count in `DEVPOST.md` ("294 tests at the time of writing"), `README.md` and the landing page's `npm test` block match the real count | repo |
+| 7.3 | README, landing page and DEVPOST agree on status. The test count in `DEVPOST.md` ("325 tests at the time of writing"), `README.md` and the landing page's `npm test` block match the real count | repo |
 | 7.4 | Repository is public and shows no private notes, prompts or logs (`private/`, `prompt-*.md`, `claude-*.log`, `.env` are ignored by git; confirm with `git ls-files`) | you |
 | 7.5 | Public-tree grep is clean: no club, personal or study framing, no placeholder, no marketing filler. See the Phase 5 grep list in the pass report | repo |
 | 7.6 | If a number is live: wake the Render service, make one more call, check the dashboard. Plan for keeping it awake during judging (see FIRST-CALL section 8) | you |

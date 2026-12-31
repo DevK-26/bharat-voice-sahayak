@@ -149,3 +149,82 @@ test('privacy of the project presentation: no personal details, institution name
   }
   assert.doesNotMatch(html, /"author"/, 'no author in structured data');
 });
+
+// ---------------------------------------------------------------- "Try it in your browser" (the text simulation)
+
+const trySection = /<section id="try"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+const tryText = trySection.replace(/<[^>]+>/g, ' ').replace(/&middot;/g, '.').replace(/&rsquo;/g, "'").replace(/\s+/g, ' ');
+
+test('browser demo section: present, labelled, linked from the nav, and its copy says exactly what it is', () => {
+  assert.ok(trySection, 'section#try exists');
+  assert.match(trySection, /aria-labelledby="h-try"/);
+  assert.match(trySection, /<h2 id="h-try">Try it in your browser/);
+  assert.match(html, /<nav class="links"[\s\S]*?<a href="#try">Try it<\/a>/);
+  assert.match(tryText, /text simulation/i);
+  assert.match(tryText, /same conversation engine that answers phone calls/i);
+  assert.match(tryText, /not a call/i);
+  assert.match(tryText, /no phone number is connected yet/i);
+  assert.match(tryText, /SAMPLE data/);
+  assert.match(tryText, /up to a minute/i, 'warns that the free server may take a minute to wake');
+  assert.match(tryText, /Nothing is sent until you press Start/i);
+  assert.match(tryText, /nobody will phone back/i, 'the callback line stays honest');
+  assert.match(tryText, /not stored or written to logs/i);
+  // never presented as a real call or a live line
+  assert.doesNotMatch(tryText, /\b(call us|dial|ring us|live line|real call (works|answered)|talk to (a|the) (farmer|person))\b/i);
+  assert.doesNotMatch(tryText, /\b\d[\d,]*\+? (users|callers|farmers)\b/i);
+  // the section order on the page: recorded call, then the browser demo, then who it is for
+  assert.ok(html.indexOf('id="demo"') < html.indexOf('id="try"') && html.indexOf('id="try"') < html.indexOf('id="who"'));
+  // the numbered section labels stay in sequence
+  const labels = [...html.matchAll(/<div class="idx">(\d\d) &middot;/g)].map((m) => Number(m[1]));
+  assert.deepEqual(labels, labels.map((_, i) => i + 1));
+});
+
+test('browser demo widget: labelled input, keyboard-submittable form, live log, 360px-safe layout, reduced motion respected', () => {
+  assert.match(trySection, /<label for="tryInput">/);
+  assert.match(trySection, /<input[^>]*id="tryInput"[^>]*type="text"[^>]*maxlength="300"/);
+  assert.match(trySection, /<form[^>]*id="tryForm"/);
+  assert.match(trySection, /<button type="submit"[^>]*id="trySend"[^>]*aria-label="Send[^"]*"/);
+  assert.match(trySection, /<div class="chat try-chat" id="tryLog" role="log" aria-live="polite" aria-label="[^"]+" tabindex="0">/);
+  assert.match(trySection, /id="tryState" role="status"/);
+  // 16px input text so phones do not zoom on focus; the input can shrink inside a 360px row; the grid collapses
+  assert.match(style, /\.try-input\{[^}]*min-width:0[^}]*font-size:1rem/);
+  assert.match(style, /\.try-input\{[^}]*min-height:48px/);
+  assert.match(/@media \(max-width:980px\)\{([\s\S]*?)\n\}/.exec(style)[1], /\.try,/);
+  // the waiting pulse is opt-in motion; nothing in the script animates
+  assert.match(style, /@media \(prefers-reduced-motion:no-preference\)\{\.status-dot\.wait\{animation:/);
+  assert.doesNotMatch(style.replace(/@media \(prefers-reduced-motion:no-preference\)\{[^\n]*\}\}/g, ''), /\.status-dot\.wait\{[^}]*animation/, 'no animation outside the no-preference query');
+  assert.doesNotMatch(script, /requestAnimationFrame|\.animate\(/);
+});
+
+test('browser demo script: posts to the deployed demo route, waits patiently, never fires on page load, falls back to the sample call', () => {
+  assert.match(script, /var DEMO_URL = 'https:\/\/bharat-voice-sahayak\.onrender\.com\/api\/demo\/turn';/);
+  assert.match(script, /method: 'POST'/);
+  assert.match(script, /credentials: 'omit'/, 'no cookies are sent to the other origin');
+  assert.match(script, /JSON\.stringify\(\{ sessionId: trySession, text: text \}\)/);
+  // patient: a "waking" state, and a timeout longer than a cold start
+  assert.match(script, /waking the server/);
+  assert.match(script, /new AbortController\(\)/);
+  const timeout = /TIMEOUT_MS = (\d+)/.exec(script);
+  assert.ok(timeout && Number(timeout[1]) >= 60000 && Number(timeout[1]) <= 120000, 'timeout covers a ~1 minute cold start');
+  assert.match(script, /did not answer within about a minute and a quarter/);
+  // every failure path points at the recorded call already on the page
+  assert.match(script, /function tryFallback[\s\S]*?setAttribute\('href', '#demo'\)/);
+  for (const reason of ['timeout', 'rate', 'network', 'server']) assert.match(script, new RegExp(`'${reason}'`), reason);
+  // the only call to tryTurn that is not inside a click or submit handler would fire on load: there is none
+  const calls = [...script.matchAll(/tryTurn\(/g)].length;
+  assert.equal(calls, 4, 'definition + chip click + start click + submit, nothing at top level');
+  assert.match(script, /tryStart\.addEventListener\('click'/);
+  assert.doesNotMatch(script, /^ {2}tryTurn\(/m, 'no statement at the top level of the page script calls it');
+});
+
+// ---------------------------------------------------------------- banned framing and vocabulary (public tree)
+
+test('no hype vocabulary and no gradient/glass styling anywhere in the public files', () => {
+  const HYPE = /revolutioni[sz]e|revolutionary|seamless|effortless|game[- ]chang|cutting[- ]edge|supercharge/i;
+  const files = ['README.md', 'DEVPOST.md', 'DEMO-SCRIPT.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', 'docs/index.html', 'docs/ARCHITECTURE.md', 'docs/OPERATIONS.md', 'docs/WORKERS.md', 'docs/CONVERSATION-RELAY.md', 'docs/SUBMISSION-CHECKLIST.md', 'docs/FIRST-CALL-CHECKLIST.md', 'docs/HINDI-REVIEW.md', 'src/server.js', 'src/demo.js'];
+  for (const f of files) {
+    const hit = HYPE.exec(read(f));
+    assert.equal(hit, null, `${f} contains "${hit?.[0]}"`);
+  }
+  assert.doesNotMatch(style, /gradient\(|backdrop-filter|box-shadow/, 'flat paper styling: no gradients, blur or shadows');
+});

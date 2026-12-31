@@ -56,7 +56,10 @@ failure, is written and tested against stubbed responses; it has never been run 
 a question, the agent says it could not find an answer. It never invents a figure.
 
 **Where it stands today:** as of 30 Dec 2026 the server is deployed on Render's free tier in SAMPLE mode (https://bharat-voice-sahayak.onrender.com), but no phone number is connected, so no real call or SMS has happened and nobody has used it yet. The free instance sleeps when idle.
-The landing page and a simulated call (recorded from the real server's replies) are live on GitHub Pages. We will connect a
+The landing page and a simulated call (recorded from the real server's replies) are live on GitHub Pages. The page also has a
+**text simulation** ("Try it in your browser", `POST /api/demo/turn`): you type, the same conversation engine that answers phone
+calls replies, on SAMPLE data. It is **not a call**: no phone number is connected, no real call has been made, and the free
+server may take up to a minute to wake. It reaches the deployed server once this version is redeployed. We will connect a
 number for judging and say so on the landing page and in the Links below.
 
 ## How we built it
@@ -104,7 +107,8 @@ npm start       # then open /dashboard
 ```
 
 `npm run judge` needs only Node.js 18+ and prints what the caller would hear, with twelve checks on the output. The landing
-page has an interactive simulated call whose lines are recorded from the real server; a test fails if they drift.
+page has an interactive simulated call whose lines are recorded from the real server; a test fails if they drift. It also has a
+text simulation of the same engine (`POST /api/demo/turn`): SAMPLE data, nothing stored, no SMS, not a phone call.
 
 ## Challenges
 
@@ -130,10 +134,11 @@ page has an interactive simulated call whose lines are recorded from the real se
 
 - A complete call loop with nothing to install: ask, answer with date and source, remember, text a summary, book.
 - Tests that hold the "never invent data, always label SAMPLE" rule across voice, SMS and dashboard, plus end-to-end runs of
-  the real server process. 294 tests at the time of writing; the README carries the current count.
+  the real server process. 325 tests at the time of writing; the README carries the current count.
 - Graceful degradation, each case tested: live data fails, so labelled sample data; the disk fails, so memory; SMS fails, so
   the caller never knows.
-- A reviewer check (`npm run judge`) and a landing page whose demo cannot drift from the code.
+- A reviewer check (`npm run judge`) and a landing page whose demo cannot drift from the code, plus a browser text simulation that
+  runs the real conversation engine (SAMPLE data, not a call).
 
 ## What we learned
 
